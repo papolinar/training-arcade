@@ -1,6 +1,6 @@
 # Training Arcade — Plan
 
-Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) done and checked on iPad with Pencil (2026-11-30). Step 3 (Rhythm, moved ahead of Math) done and checked on iPad (2026-11-30); airplane-mode check pending on the deployed app. Next: step 4 (Math).**
+Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) done and checked on iPad with Pencil (2026-11-30). Step 3 (Rhythm, moved ahead of Math) done and checked on iPad (2026-11-30); airplane-mode check pending on the deployed app. Now: step 8 themes (Blocks, Platformer), moved ahead of Math: done and approved (2026-11-30). Math, Typing, Spelling, Coloring come after.**
 
 ## Step 1 goal
 
@@ -211,3 +211,55 @@ test/unit/rhythm.test.js, test/e2e/rhythm.spec.js
 - Tests: 29 unit tests (`rhythm.test.js`), 7 e2e tests × 3 viewports (`rhythm.spec.js`) with a controlled clock. `npm run check` passes (90 unit, 93 e2e). `dist/` 218 KB.
 - iPad review 1 (2026-11-30): visuals felt early. Two causes: notes were centred in their beat box while the beat starts at the box's left edge, and the playhead ran on scheduling time, ahead of the speaker by the output latency. Fixed: heads sit on their onsets with red tap lines; visuals use `clock.heardNow()`.
 - Not tested automatically: real audio timing, the `getOutputTimestamp` mapping on a real iPad, and how the taps feel. Check on the device.
+
+## Step 8 goal (themes only; moved ahead of Math, 2026-11-30)
+
+Two more themes, Blocks and Platformer, selectable in Settings (global, overridable per game) and switching live, even mid-round. Original art only, "inspired by" blocky-voxel and 8-bit-platformer styles: no names, characters, sprites, logos, fonts or sounds from any game or brand, anywhere (code, comments, assets, theme names, commits). The performance pass and on-device QA of step 8 come later.
+
+## Step 8 requirements (approved 2026-11-30)
+
+| ID | Requirement | Test |
+| --- | --- | --- |
+| REQ-52 | `themes/blocks.js` and `themes/platformer.js` define every required token; Theme options list Notebook, Blocks, Platformer; unknown id falls back to Notebook | unit |
+| REQ-53 | Practice areas look the same in every theme: Writing sheet tokens (`--paper`, `--rule*`, `--guide-*`, `--demo*`) and the Rhythm lane colours match Notebook; text pairs (`--ink`/`--surface`, `--ink`/`--paper`, `--ink-soft`/`--surface`) ≥ 4.5:1, button labels on faces ≥ 3:1 | unit (contrast maths) |
+| REQ-54 | The frame comes from theme tokens, not from `app.css`: page background, card surface, button edge and corner shape. Notebook looks as before | unit + e2e |
+| REQ-55 | Blocks textures (grass, dirt, stone) are generated SVG from a seeded pixel grid in `themes/`: deterministic, colours from the theme's palette only, no files, no network | unit |
+| REQ-56 | Blocks: square corners, chunky borders with a stepped pixel edge on buttons, pixel-style (stepped) rank stickers, bundled pixel display font (SIL OFL, Latin subset, notice in `assets/fonts/OFL.txt`); reading text stays Andika | unit + build test |
+| REQ-57 | Platformer: sky gradient, rounded hills, a brick row and star-blocks of our own design (generated SVG), round coin-style stickers; rank S gets a twinkling sparkle (still under `prefers-reduced-motion`) | e2e |
+| REQ-58 | Theme sound packs: a theme may replace sound effects; Platformer uses square-wave chiptune notes from oscillators (own note sequences); missing effects fall back to the defaults; Sound and Volume still apply | unit |
+| REQ-59 | Sticker shape follows the theme, including stickers already on screen when the theme changes | e2e |
+| REQ-60 | Theme setting: global default Notebook, per-game override, "Use all-games setting" clears it; switching applies at once (screens under the open sheet restyle, stickers included) and the World carries on | unit + e2e |
+| REQ-61 | Playwright WebKit, iPad portrait/landscape + iPhone: each theme applies on home, game home, a Writing round, a Rhythm round and the results card; key text stays readable (computed contrast); screenshots saved | e2e |
+| REQ-62 | `dist/` < 600 KB including the new font; no external URLs; colours only in `themes/` (existing source-rule test) | build test |
+
+## Step 8 decisions (approved 2026-11-30)
+
+- Blocks headings and buttons use the pixel font "Jersey 10" (`@fontsource/jersey-10`, OFL, Latin subset, `size-adjust: 125%`); reading text stays Andika. Platformer keeps Fredoka.
+- Platformer blocks carry a star, not a question mark. Blocks keeps the default sounds; only Platformer has its own pack.
+- New required tokens: `--frame-bg` (the whole page background as layered CSS), `--btn-bevel`, `--soft` (shadow blur factor; 0 = hard pixel shadows), `--radius-pill`, `--radius-small`, `--radius-knob`, `--sticker-tilt`, `--sparkle`, `--sparkle-display`.
+- Practice-area tokens (`PRACTICE_TOKENS` in `core/themes.js`) are copied from Notebook into every theme, so tracing looks and scores the same.
+- Theme art is generated SVG in `src/themes/` (`svg-art.js` helpers): Blocks from seeded 16×16 pixel grids, Platformer from hand-written vector shapes. No image files.
+- Sticker shapes live in each theme (`sticker.face`, `sticker.ring`); `applyTheme` writes them into one shared hidden `<svg>` and stickers draw them with `<use>`, so a theme switch reshapes stickers already on screen.
+- Sound packs: `theme.sounds` replaces effects by name (`notesFor`); notes may carry a 5th field, the peak level (square waves at 0.16–0.22).
+- `font-synthesis: none` on body: fonts ship only in the weights used, so no fake bold.
+
+## Step 8 files
+
+```
+src/themes/blocks.js          tokens, seeded grass/dirt/stone/cloud grids, stepped sticker
+src/themes/platformer.js      tokens, sky/hills/bricks/star-block SVG, coin sticker, chiptune pack
+src/themes/svg-art.js         svgUrl, pixelGridSvg, weightedPick, pickTokens
+src/assets/fonts/jersey-10-latin-400-normal.woff2  (+ notice in OFL.txt)
+src/core/themes.js            new tokens, PRACTICE_TOKENS, sticker defs, contrast()
+src/core/audio.js             notesFor, setPack, per-note level
+src/core/ui/sticker.js        <use> shapes, S sparkles
+src/styles/app.css            frame from --frame-bg, radii/shadows/bevel from tokens, Jersey 10 @font-face
+test/unit/themes.test.js, test/e2e/themes.spec.js
+```
+
+## Step 8 notes
+
+- Tests: 14 unit tests (`themes.test.js`) + 1 build test, 11 e2e tests × 3 viewports (`themes.spec.js`, computed-contrast checks and screenshots in `test-results/theme-shots/`). `npm run check` passes (107 unit, 126 e2e). `dist/` 247 KB.
+- Rounds have no Settings button, so a theme can't be changed in the middle of a round from the UI. The switch is live everywhere Settings opens (home, game home, under the open sheet). Decided 2026-11-30: no gear in the round bar; themes change from home or the game home.
+- Not tested automatically: how the chiptune sounds and the pixel font look on the real iPad.
+- Seen in screenshots, not changed (all themes): on iPhone the "Again" label on the results card touches its button edge.

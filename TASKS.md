@@ -18,8 +18,14 @@ Build order from SPEC. One step per session; run `npm run check` before closing 
   - [x] Unit tests (`rhythm.test.js`) + WebKit e2e (`rhythm.spec.js`), `npm run check` green
 - [x] 3a. Manual check on iPad over the local network (2026-11-30): note heads moved onto their beats with red tap lines, visuals follow heard time, 4-beat count-in added to calibration; committed + pushed
   - [ ] Airplane-mode check on the installed app (needs the HTTPS deploy)
+- [ ] 8a. **Current step:** Blocks and Platformer themes (moved ahead of Math, 2026-11-30). REQ-52..62 in PLAN.md
+  - [x] Plan + open questions approved
+  - [x] Core: frame tokens out of app.css, theme sound packs, theme-aware stickers
+  - [x] `themes/blocks.js` (generated textures, pixel font) and `themes/platformer.js` (sky, hills, blocks, chiptune, S sparkle)
+  - [x] Unit + WebKit e2e tests, screenshots per theme, `npm run check` green
+  - [x] Reviewed and approved (2026-11-30); committed + pushed
 - [ ] 4. Math
 - [ ] 5. Typing (on-screen keyboard component)
 - [ ] 6. Spelling (DrawSurface, speech, parent review)
 - [ ] 7. Coloring (DrawSurface, brush, habit metrics)
-- [ ] 8. Blocks and Platformer themes, performance pass, on-device QA
+- [ ] 8. Performance pass, on-device QA (themes done in 8a)

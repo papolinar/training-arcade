@@ -2,6 +2,19 @@
  * Notebook: school paper, blue rules, red margin line, gold star stickers.
  * The default theme and the one closest to the Writing sheet.
  */
+const BUMPS = 14;
+
+/** Scalloped sticker outline (100×100 box). */
+const SCALLOP_PATH = (() => {
+  const points = [];
+  for (let i = 0; i < BUMPS * 2; i++) {
+    const angle = (i / (BUMPS * 2)) * Math.PI * 2 - Math.PI / 2;
+    const radius = i % 2 ? 43 : 48;
+    points.push(`${(50 + radius * Math.cos(angle)).toFixed(2)},${(50 + radius * Math.sin(angle)).toFixed(2)}`);
+  }
+  return `M${points.join('L')}Z`;
+})();
+
 export default {
   id: 'notebook',
   name: 'Notebook',
@@ -45,5 +58,23 @@ export default {
     '--radius': '18px',
     '--radius-btn': '16px',
     '--border': '3px',
+    // Red margin line and blue rules; --margin-x is the layout's margin width (app.css).
+    '--frame-bg': [
+      'linear-gradient(90deg, transparent 0 var(--margin-x), var(--margin) 0 calc(var(--margin-x) + 2px), transparent 0) fixed',
+      'repeating-linear-gradient(to bottom, transparent 0 39px, var(--rule) 39px 41px) fixed',
+      'var(--bg)',
+    ].join(', '),
+    '--btn-bevel': 'inset 0 0 0 transparent',
+    '--soft': '1',
+    '--radius-pill': '99px',
+    '--radius-small': '12px',
+    '--radius-knob': '50%',
+    '--sticker-tilt': '-8deg',
+    '--sparkle': '#f2b705',
+    '--sparkle-display': 'none',
+  },
+  sticker: {
+    face: `<path d="${SCALLOP_PATH}"/>`,
+    ring: '<circle cx="50" cy="50" r="34"/>',
   },
 };

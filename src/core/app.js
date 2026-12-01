@@ -107,7 +107,8 @@ export function createApp(root, services) {
   }
 
   function applyThemeFor(game) {
-    app.themes.applyTheme(app.settings.resolve('theme', game), document.documentElement);
+    const theme = app.themes.applyTheme(app.settings.resolve('theme', game), document.documentElement);
+    app.audio.setPack(theme.sounds);
   }
 
   function openSettings(game) {

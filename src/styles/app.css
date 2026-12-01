@@ -19,6 +19,15 @@
   font-display: block;
   src: url('../assets/fonts/fredoka-latin-600-normal.woff2') format('woff2');
 }
+/* Pixel display font for the Blocks theme. Its letters run small, so scale them up. */
+@font-face {
+  font-family: 'Jersey 10';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  size-adjust: 125%;
+  src: url('../assets/fonts/jersey-10-latin-400-normal.woff2') format('woff2');
+}
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -28,13 +37,11 @@ html, body { height: 100%; margin: 0; }
 body {
   min-height: 100dvh;
   color: var(--ink);
-  background-color: var(--bg);
-  /* Notebook paper: red margin line and blue rules, drawn from theme tokens. */
-  background-image:
-    linear-gradient(90deg, transparent 0 var(--margin-x), var(--margin) 0 calc(var(--margin-x) + 2px), transparent 0),
-    repeating-linear-gradient(to bottom, transparent 0 39px, var(--rule) 39px 41px);
-  background-attachment: fixed;
+  /* The theme draws the frame (paper rules, block ground, sky and hills). */
+  background: var(--frame-bg);
   font: 19px / 1.45 var(--font-read);
+  /* Fonts ship only in the weights used; never fake a bold (it smears pixel letters). */
+  font-synthesis: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -77,20 +84,20 @@ p { margin: 0; }
   background: var(--face);
   color: var(--label);
   font: 600 24px / 1 var(--font-display);
-  box-shadow: 0 5px 0 var(--edge);
+  box-shadow: 0 5px 0 var(--edge), var(--btn-bevel);
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 70ms, box-shadow 70ms;
 }
-.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge), var(--btn-bevel); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.secondary { --face: var(--secondary); --edge: var(--secondary-deep); --label: var(--secondary-ink); }
 .btn.big { min-height: 72px; font-size: 30px; padding: 0 32px; }
-.btn.small { min-height: 44px; font-size: 18px; padding: 0 14px; box-shadow: 0 3px 0 var(--edge); }
+.btn.small { min-height: 44px; font-size: 18px; padding: 0 14px; box-shadow: 0 3px 0 var(--edge), var(--btn-bevel); }
 .btn.square { width: 60px; padding: 0; }
 .btn svg { width: 28px; height: 28px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .btn.holding { animation: hold 0.7s linear forwards; }
-@keyframes hold { to { box-shadow: 0 5px 0 var(--edge), inset 0 -72px 0 var(--shadow); } }
+@keyframes hold { to { box-shadow: 0 5px 0 var(--edge), var(--btn-bevel), inset 0 -72px 0 var(--shadow); } }
 .link {
   min-height: 44px;
   padding: 0 4px;
@@ -131,7 +138,7 @@ p { margin: 0; }
   color: var(--ink);
   text-align: left;
   font: inherit;
-  box-shadow: 0 6px 0 var(--surface-line), 0 10px 24px var(--shadow);
+  box-shadow: 0 6px 0 var(--surface-line), 0 10px calc(24px * var(--soft)) var(--shadow);
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 70ms;
@@ -147,8 +154,8 @@ p { margin: 0; }
 
 /* ---------- Progress ---------- */
 .progress { display: grid; gap: 4px; }
-.progress .track { height: 16px; border-radius: 99px; background: var(--secondary); border: 2px solid var(--secondary-deep); overflow: hidden; }
-.progress .fill { height: 100%; width: 0; background: var(--good); border-radius: 99px; transition: width 0.4s ease; }
+.progress .track { height: 16px; border-radius: var(--radius-pill); background: var(--secondary); border: 2px solid var(--secondary-deep); overflow: hidden; }
+.progress .fill { height: 100%; width: 0; background: var(--good); border-radius: var(--radius-pill); transition: width 0.4s ease; }
 .progress .label { font-size: 16px; color: var(--ink-soft); font-weight: 700; }
 
 /* ---------- Rank sticker ---------- */
@@ -159,7 +166,8 @@ p { margin: 0; }
   flex: none;
   display: grid;
   place-items: center;
-  rotate: -8deg;
+  position: relative;
+  rotate: var(--sticker-tilt);
   filter: drop-shadow(0 3px 0 var(--shadow));
 }
 .sticker svg { grid-area: 1 / 1; width: 100%; height: 100%; }
@@ -168,6 +176,10 @@ p { margin: 0; }
 .sticker b { grid-area: 1 / 1; font: 600 calc(var(--size) * 0.5) / 1 var(--font-display); color: var(--sticker-ink); }
 .sticker.none .face { fill: var(--secondary); stroke: var(--secondary-deep); stroke-dasharray: 4 4; }
 .sticker.none b { color: var(--ink-soft); font-size: calc(var(--size) * 0.3); }
+.sticker .sparkles { position: absolute; inset: -18%; display: var(--sparkle-display); pointer-events: none; }
+.sticker .sparkles svg { width: 100%; height: 100%; overflow: visible; }
+.sticker .sparkles path { fill: var(--sparkle); stroke: var(--surface-line); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: twinkle 0.9s ease-in-out calc(var(--i) * 0.3s) 4 both; }
+@keyframes twinkle { 0%, 100% { scale: 0.4; opacity: 0.3; } 50% { scale: 1.15; opacity: 1; } }
 .sticker.pop { animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @keyframes pop { from { transform: scale(0.15) rotate(-30deg); } to { transform: none; } }
 
@@ -182,7 +194,7 @@ p { margin: 0; }
   border: var(--border) solid var(--surface-line);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 10px 24px var(--shadow);
+  box-shadow: 0 10px calc(24px * var(--soft)) var(--shadow);
   text-align: center;
 }
 .panel .headline { font: 600 clamp(26px, 4vw, 36px) / 1.15 var(--font-display); }
@@ -216,7 +228,7 @@ p { margin: 0; }
   border: var(--border) solid var(--surface-line);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 10px 30px var(--shadow);
+  box-shadow: 0 10px calc(30px * var(--soft)) var(--shadow);
   animation: rise 0.3s ease-out both;
   z-index: 5;
 }
@@ -244,7 +256,7 @@ p { margin: 0; }
   padding: 22px;
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 20px 40px var(--shadow);
+  box-shadow: 0 20px calc(40px * var(--soft)) var(--shadow);
   -webkit-overflow-scrolling: touch;
 }
 .sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -270,7 +282,7 @@ p { margin: 0; }
   min-height: 48px;
   padding: 0 14px;
   border: 2px solid var(--secondary-deep);
-  border-radius: 12px;
+  border-radius: var(--radius-small);
   background: var(--surface);
   color: var(--ink);
   font: 700 17px / 1 var(--font-read);
@@ -282,11 +294,11 @@ p { margin: 0; }
   height: 44px;
   padding: 4px;
   border: 2px solid var(--secondary-deep);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--secondary);
   cursor: pointer;
 }
-.switch::before { content: ''; display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 0 var(--secondary-deep); transition: translate 0.15s; }
+.switch::before { content: ''; display: block; width: 32px; height: 32px; border-radius: var(--radius-knob); background: var(--surface); box-shadow: 0 2px 0 var(--secondary-deep); transition: translate 0.15s; }
 .switch[aria-checked='true'] { background: var(--good); border-color: var(--good); }
 .switch[aria-checked='true']::before { translate: 32px 0; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -294,7 +306,7 @@ p { margin: 0; }
   min-height: 52px;
   padding: 0 14px;
   border: 2px solid var(--secondary-deep);
-  border-radius: 12px;
+  border-radius: var(--radius-small);
   background: var(--surface);
   color: var(--ink);
   font: 19px var(--font-read);
@@ -320,11 +332,11 @@ p { margin: 0; }
   min-height: 52px;
   padding: 12px 22px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--surface);
   font: 700 18px / 1.2 var(--font-read);
-  box-shadow: 0 8px 20px var(--shadow);
+  box-shadow: 0 8px calc(20px * var(--soft)) var(--shadow);
   animation: rise 0.25s ease-out both;
 }
 button.toast { cursor: pointer; }

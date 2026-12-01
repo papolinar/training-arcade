@@ -59,6 +59,17 @@ describe('build output', () => {
   });
 });
 
+describe('theme fonts', () => {
+  it('REQ-56 REQ-62 the Blocks pixel font is inlined and its OFL notice ships with the fonts', async () => {
+    const html = await readFile('dist/index.html', 'utf8');
+    expect(html).toContain('font-family:"Jersey 10"');
+    expect((html.match(/data:font\/woff2;base64,/g) ?? []).length).toBe(4);
+    const ofl = await readFile('src/assets/fonts/OFL.txt', 'utf8');
+    expect(ofl).toMatch(/^Jersey 10:\nCopyright 2023 The Soft Type Project Authors/m);
+    expect(ofl).toContain('SIL Open Font License, Version 1.1');
+  });
+});
+
 describe('source rules', () => {
   const COLOUR = /(?<![\w-])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\w-])|\brgba?\(|\bhsla?\(/i;
 

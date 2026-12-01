@@ -13,6 +13,8 @@ import { createCalibration } from './core/calibration.js';
 import { createApp } from './core/app.js';
 import { registerServiceWorker } from './core/sw-client.js';
 import notebook from './themes/notebook.js';
+import blocks from './themes/blocks.js';
+import platformer from './themes/platformer.js';
 import { WRITING_ICON } from './games/writing/icon.js';
 import { RHYTHM_ICON } from './games/rhythm/icon.js';
 
@@ -34,7 +36,7 @@ try {
 }
 const settings = createSettings(store);
 const themes = createThemes();
-themes.registerTheme(notebook);
+for (const theme of [notebook, blocks, platformer]) themes.registerTheme(theme);
 themes.applyTheme(settings.resolve('theme', null), document.documentElement);
 
 const audio = createAudio(() => ({ sound: settings.resolve('sound', null), volume: settings.resolve('volume', null) }));
