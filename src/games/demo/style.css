@@ -1,0 +1,54 @@
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+}
+.demo-prompt {
+  margin: 0;
+  font: 600 clamp(22px, 3vw, 30px) / 1.2 var(--font-display);
+  text-align: center;
+}
+.demo-field {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  background: var(--surface);
+  border: var(--border) solid var(--surface-line);
+  border-radius: var(--radius);
+  touch-action: none;
+}
+.demo-star {
+  position: absolute;
+  width: clamp(64px, 12vmin, 104px);
+  height: clamp(64px, 12vmin, 104px);
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rank-gold);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.demo-star svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  stroke: var(--sticker-ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.demo-star.popped {
+  opacity: 0.18;
+  scale: 0.7;
+  transition: opacity 0.2s, scale 0.2s;
+}
+.demo-test {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}

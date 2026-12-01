@@ -1,0 +1,41 @@
+/**
+ * Notebook: school paper, blue rules, red margin line, gold star stickers.
+ * The default theme and the one closest to the Writing sheet.
+ */
+export default {
+  id: 'notebook',
+  name: 'Notebook',
+  tokens: {
+    '--bg': '#fffef8',
+    '--paper': '#fffef8',
+    '--rule': '#c9d9ee',
+    '--rule-strong': '#3b7dd8',
+    '--margin': 'rgba(224, 82, 63, 0.55)',
+    '--ink': '#22324a',
+    '--ink-soft': '#56657c',
+    '--surface': '#ffffff',
+    '--surface-line': '#b9c9de',
+    '--shadow': 'rgba(34, 50, 74, 0.16)',
+    '--accent': '#2f74d0',
+    '--accent-deep': '#1d4f94',
+    '--accent-ink': '#ffffff',
+    '--secondary': '#eef3fa',
+    '--secondary-deep': '#b9c9de',
+    '--secondary-ink': '#22324a',
+    '--good': '#2f8f1a',
+    '--miss': '#f5961e',
+    '--out': '#e03228',
+    '--scrim': 'rgba(34, 50, 74, 0.45)',
+    '--rank-gold': '#f2b705',
+    '--rank-blue': '#3b8ee8',
+    '--rank-teal': '#17a398',
+    '--rank-orange': '#f08a24',
+    '--rank-grey': '#9aa4b2',
+    '--sticker-ink': '#22324a',
+    '--font-read': 'Andika, "Chalkboard SE", system-ui, sans-serif',
+    '--font-display': 'Fredoka, "Chalkboard SE", ui-rounded, system-ui, sans-serif',
+    '--radius': '18px',
+    '--radius-btn': '16px',
+    '--border': '3px',
+  },
+};
