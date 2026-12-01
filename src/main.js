@@ -9,10 +9,12 @@ import { createWorlds } from './core/world.js';
 import { createRegistry } from './core/registry.js';
 import { createThemes } from './core/themes.js';
 import { createAudio } from './core/audio.js';
+import { createCalibration } from './core/calibration.js';
 import { createApp } from './core/app.js';
 import { registerServiceWorker } from './core/sw-client.js';
 import notebook from './themes/notebook.js';
 import { WRITING_ICON } from './games/writing/icon.js';
+import { RHYTHM_ICON } from './games/rhythm/icon.js';
 
 const DEMO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 
@@ -20,6 +22,7 @@ const registry = createRegistry();
 const { registerGame } = registry;
 
 registerGame({ id: 'writing', title: 'Writing', icon: WRITING_ICON, load: () => import('./games/writing/index.js') });
+registerGame({ id: 'rhythm', title: 'Rhythm', icon: RHYTHM_ICON, load: () => import('./games/rhythm/index.js') });
 // The Demo game only shows with ?demo in the URL (tests and development).
 registerGame({ id: 'demo', title: 'Demo', icon: DEMO_ICON, hidden: true, load: () => import('./games/demo/index.js') });
 
@@ -43,6 +46,7 @@ const app = createApp(document.getElementById('app'), {
   themes,
   audio,
   store,
+  calibration: createCalibration(store),
   showHidden: new URLSearchParams(location.search).has('demo'),
 });
 

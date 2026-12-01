@@ -63,6 +63,7 @@ export function roundScreen(app, game) {
       theme: app.themes.current,
       audio: app.audio,
       memory: app.worlds.memory(game.id),
+      calibration: app.calibration,
       finish(score, detail = null) {
         if (reported) return;
         reported = true;

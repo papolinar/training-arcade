@@ -1,6 +1,6 @@
 # Training Arcade — Plan
 
-Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) built and tested (2026-11-30), waiting for iPad + Pencil review before step 3.**
+Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) done and checked on iPad with Pencil (2026-11-30). Step 3 (Rhythm, moved ahead of Math) done and checked on iPad (2026-11-30); airplane-mode check pending on the deployed app. Next: step 4 (Math).**
 
 ## Step 1 goal
 
@@ -146,3 +146,68 @@ test/unit/draw.test.js, test/unit/writing.test.js, test/e2e/writing.spec.js
 
 - Playwright's WebKit reports glyph ink bounds as the full advance width, so in test screenshots the "Show me" strokes sit left of the letter. Trace Time used the same maths and lined up in real Safari; check this on the iPad.
 - Tests: 25 unit tests (`draw.test.js`, `writing.test.js`), 9 e2e tests × 3 viewports (`writing.spec.js`). `npm run check` passes. `dist/` 195 KB.
+
+## Step 3 goal
+
+Rhythm game: listen to a 4/4 pattern (ta, ti-ti, shh, ta-a), then tap it back on one big pad. Score by timing; tell him whether he rushes or drags. All sound synthesized on the shared AudioContext.
+
+## Step 3 requirements (approved 2026-11-30)
+
+| ID | Requirement | Test |
+| --- | --- | --- |
+| REQ-36 | `content.js` has hand-written patterns per level: L1 ta+shh (all 15 one-bar patterns that have a note), L2 adds ti-ti (30), L3 adds ta-a (all 28 possible), L4 two bars mixing all (30). Every bar adds up to 4 beats | unit |
+| REQ-37 | `newWorld` picks Quick 6 / Standard 10 / Long 16 patterns with the seeded RNG, no repeat until the level's list is used up; same seed → same World | unit |
+| REQ-38 | Pattern → onsets in beats (ta 1 onset, ti-ti 2, shh 0, ta-a 1 held 2 beats); onsets → seconds from tempo | unit |
+| REQ-39 | Round timeline: count-in bar (accent on 1), Listen bar(s) on woodblock, count-in bar, Your-turn bar(s); quiet metronome throughout; events go out through a look-ahead scheduler on `ctx.audio.context` | unit (scheduler window) |
+| REQ-40 | Tap input: pointerdown on the pad, or any hardware key (no key repeat); time = event `timeStamp` mapped onto the AudioContext clock, minus the calibrated latency | unit (mapping) + e2e |
+| REQ-41 | Matching: each tap pairs with at most one onset, closest pairs first; a pair counts only inside the OK window; unpaired onsets are Miss, unpaired taps are extra | unit |
+| REQ-42 | Windows Perfect ≤ 40 / Good ≤ 80 / OK ≤ 130 ms; Picky Easy ×1.3, Hard ×0.75 | unit |
+| REQ-43 | Score = round(100 × mean credit (1 / 0.8 / 0.5 / 0)) − 5 per extra tap, clamped 0–100; returned through `ctx.finish(score, detail)`; no rank logic in the game | unit |
+| REQ-44 | Rushing/dragging: mean signed offset of paired taps > 25 ms and ≥ 60 % of them on the same side → "You're rushing: about N ms early. Wait for the beat!" / "You're dragging: about N ms late. Get ready sooner!", N rounded to 10 ms; else "Right on the beat!" | unit |
+| REQ-45 | Screen: four beat cells per bar; every note head sits on its onset with a red tap line that lights when the note is due; a playhead sweeping on the heard audio time (output latency removed); phase label (Listen / Get ready / Your turn!) | unit (heard time) + e2e |
+| REQ-46 | After the round, a feedback strip shows target onsets and taps on one line (Perfect/Good/OK/Miss/extra colours from theme tokens) above the results card | e2e |
+| REQ-47 | Calibration "Tap along to 8 clicks" after a 4-beat count-in (1 2 3 4 shown and heard, as in the lessons): median offset of matched taps, needs ≥ 5 taps, clamped ±250 ms; stored in `arc_calib` per device type (ipad / iphone / other) through the core store; runs before the first round when this device has no value, and from Settings | unit + e2e |
+| REQ-48 | Game home shows the trend from per-round `detail` (`summarize(world)`), e.g. "Timing so far: 2 early, 5 on the beat, 1 late" | unit |
+| REQ-49 | Settings: Level 1–4 (content, default 1), Tempo 50–120 BPM (default 72, applies at once), Picky Easy/Normal/Hard (default Normal) | unit |
+| REQ-50 | Rhythm sounds obey Sound and Volume; unmount stops every scheduled sound and timer | unit + e2e |
+| REQ-51 | Playwright WebKit, iPad portrait/landscape + iPhone: play one round with a controlled clock, see the strip and the results card; calibration flow; reload mid-World resumes | e2e |
+
+## Step 3 core changes (done)
+
+- `core/audio.js`: expose the master gain (`audio.output`) so game sounds follow Sound/Volume.
+- `core/calibration.js`: `arc_calib` = `{ ipad: ms, iphone: ms, other: ms }`, given to games as `ctx.calibration`.
+- Settings sheet: new `action` setting type (a button) so Rhythm can offer "Calibrate taps".
+- Test seam: the game reads time through a small clock object; e2e sets `window.__arcTestClock` before boot.
+
+## Step 3 decisions (approved 2026-11-30)
+
+- Level 1 uses all 15 ta/shh patterns (Long = 16 rounds repeats one). Level 3 has all 28 possible ta-a bars.
+- Picky Easy / Normal / Hard (×1.3 / ×1 / ×0.75) added as a Rhythm setting.
+- Calibration: one value per device type (ipad / iphone / other) for screen and keys alike. First open runs it before the round; "Skip" stores 0 so it doesn't ask again (redo from Settings → Tap timing → Calibrate).
+- Trend on the game home counts early / on the beat / late rounds from each round's best-score `detail`.
+- Tempo and Picky apply at once; Level waits for New World.
+- Rhythm sets `navigator.audioSession.type = 'playback'` (Safari 17+) so the iPad silent switch doesn't mute the game. This pauses other audio apps while Rhythm is open.
+
+## Step 3 files
+
+```
+src/core/calibration.js        arc_calib per device type
+src/games/rhythm/index.js      module contract, round flow, Settings calibration sheet
+src/games/rhythm/content.js    patterns per level, windows, credits, tempo, calibration constants
+src/games/rhythm/pattern.js    parse patterns, onsets, World rounds (pure)
+src/games/rhythm/timing.js     matching, grades, score, rushing/dragging, calibration median, trend (pure)
+src/games/rhythm/timeline.js   round timeline + look-ahead scheduler (pure)
+src/games/rhythm/clock.js      audio clock, event timeStamp → audio time
+src/games/rhythm/sounds.js     synthesized click / count-in / woodblock
+src/games/rhythm/notation.js   beat boxes, note icons, playheads
+src/games/rhythm/strip.js      after-round feedback strip
+src/games/rhythm/calibrate.js  "Tap along to 8 clicks"
+src/games/rhythm/input.js      pad pointerdown + hardware keys
+test/unit/rhythm.test.js, test/e2e/rhythm.spec.js
+```
+
+## Step 3 notes
+
+- Tests: 29 unit tests (`rhythm.test.js`), 7 e2e tests × 3 viewports (`rhythm.spec.js`) with a controlled clock. `npm run check` passes (90 unit, 93 e2e). `dist/` 218 KB.
+- iPad review 1 (2026-11-30): visuals felt early. Two causes: notes were centred in their beat box while the beat starts at the box's left edge, and the playhead ran on scheduling time, ahead of the speaker by the output latency. Fixed: heads sit on their onsets with red tap lines; visuals use `clock.heardNow()`.
+- Not tested automatically: real audio timing, the `getOutputTimestamp` mapping on a real iPad, and how the taps feel. Check on the device.

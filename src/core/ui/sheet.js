@@ -12,10 +12,10 @@ import { openModal } from './modal.js';
  *   themeOptions: {value:string,label:string}[],
  *   game?: any, world?: any,
  *   onExport: () => Promise<string>, onImport: (file: File) => Promise<string>,
- *   onClose?: Function,
+ *   onAction?: (def: any) => void, onClose?: Function,
  * }} opts
  */
-export function openSettingsSheet({ settings, themeOptions, game = null, world = null, onExport, onImport, onClose }) {
+export function openSettingsSheet({ settings, themeOptions, game = null, world = null, onExport, onImport, onAction, onClose }) {
   let tab = game ? 'game' : 'global';
   const body = h('div', { class: 'sheet-body', style: { display: 'grid', gap: '18px' } });
   const tabs = game
@@ -123,6 +123,12 @@ export function openSettingsSheet({ settings, themeOptions, game = null, world =
         });
         return input;
       }
+      case 'action':
+        // Closes the sheet first so the action (e.g. Rhythm calibration) gets the whole screen.
+        return button({
+          label: def.buttonLabel ?? def.label, variant: 'secondary small', testid: `action-${def.key}`,
+          onClick: () => { modal.close(); onAction?.(def); },
+        });
       case 'text': {
         // Grown-up field in the settings sheet only; games never focus native inputs.
         const input = h('input', {

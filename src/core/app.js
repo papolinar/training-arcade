@@ -12,6 +12,7 @@
  *   themes: ReturnType<import('./themes.js').createThemes>,
  *   audio: ReturnType<import('./audio.js').createAudio>,
  *   store: ReturnType<import('./store.js').createStore>,
+ *   calibration: ReturnType<import('./calibration.js').createCalibration>,
  *   showHidden: boolean,
  *   go(hash:string):void, play(gameId:string):void, render():void, openSettings(game:any):void,
  * }} AppServices
@@ -119,6 +120,7 @@ export function createApp(root, services) {
       game,
       world,
       onExport: () => exportBackup(),
+      onAction: (def) => def.run?.({ audio: app.audio, calibration: app.calibration }),
       onImport: async (file) => {
         const message = await importBackup(file);
         imported = true;

@@ -73,5 +73,13 @@ export function createAudio(getLevels) {
     play,
     /** The shared context (created on demand) for games that schedule audio. */
     get context() { return ensureContext(); },
+    /** Master gain node at the current Sound/Volume level; games connect their sounds here. */
+    get output() {
+      if (!ensureContext()) return null;
+      master.gain.value = gainFor(getLevels());
+      return master;
+    },
+    /** True when Sound is on and Volume above zero. */
+    get audible() { return gainFor(getLevels()) > 0; },
   };
 }

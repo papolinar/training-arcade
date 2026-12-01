@@ -3,7 +3,8 @@
  * Stored as `arc_settings` = { global: {key: value}, games: {gameId: {key: value}} }.
  *
  * Definition fields:
- *  key, type ('select'|'toggle'|'range'|'text'), label, default,
+ *  key, type ('select'|'toggle'|'range'|'text'|'action'), label, default,
+ *  action: buttonLabel + run(services) (a button, no stored value),
  *  options [{value,label}] (select), min/max/step (range),
  *  scope: 'global' (shared, overridable per game if `overridable`) | 'game',
  *  content: true when changing it changes a World's rounds (waits for New World).
