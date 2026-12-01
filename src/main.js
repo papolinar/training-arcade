@@ -12,12 +12,14 @@ import { createAudio } from './core/audio.js';
 import { createApp } from './core/app.js';
 import { registerServiceWorker } from './core/sw-client.js';
 import notebook from './themes/notebook.js';
+import { WRITING_ICON } from './games/writing/icon.js';
 
 const DEMO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 
 const registry = createRegistry();
 const { registerGame } = registry;
 
+registerGame({ id: 'writing', title: 'Writing', icon: WRITING_ICON, load: () => import('./games/writing/index.js') });
 // The Demo game only shows with ?demo in the URL (tests and development).
 registerGame({ id: 'demo', title: 'Demo', icon: DEMO_ICON, hidden: true, load: () => import('./games/demo/index.js') });
 
@@ -37,7 +39,7 @@ const audio = createAudio(() => ({ sound: settings.resolve('sound', null), volum
 const app = createApp(document.getElementById('app'), {
   registry,
   settings,
-  worlds: createWorlds(store),
+  worlds: createWorlds(store, { settingValue: (key, gameId) => settings.resolve(key, { id: gameId }) }),
   themes,
   audio,
   store,

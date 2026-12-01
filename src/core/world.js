@@ -1,7 +1,12 @@
 /**
  * Per-game World lifecycle: create, record a round, save, resume, start over.
  * Stored as `arc_world_<gameId>` =
- *   { v, seed, createdAt, rounds:[spec], best:[score|null], detail:[any|null], cfgSnapshot }
+ *   { v, seed, createdAt, rounds:[spec], best:[score|null], detail:[any|null], cfgSnapshot, live?:[any] }
+ *
+ * Live rounds: a round spec with `live: '<settingKey>'` shows that setting's
+ * current value (Writing's name rounds trace the Name setting). The value is
+ * kept in `live[i]` when the round is scored; if the setting changes later,
+ * that round's score is cleared on the next load so it gets played again.
  */
 import { createRng, newSeed } from './rng.js';
 import { normalizeScore, rankOf } from './ranks.js';
@@ -62,6 +67,33 @@ export function recordRound(world, index, score, detail = null) {
   return { ...world, best, detail: details };
 }
 
+/** Remembers the setting value a live round was played with. Returns a new World. */
+export function noteLiveValue(world, index, value) {
+  const live = (world.live ?? world.rounds.map(() => null)).slice();
+  live[index] = value ?? null;
+  return { ...world, live };
+}
+
+/**
+ * Clears scores of live rounds whose setting changed since they were played.
+ * @param {any} world
+ * @param {(key:string) => any} currentValue
+ * @returns {{world:any, changed:boolean}}
+ */
+export function clearStaleLiveRounds(world, currentValue) {
+  const stale = world.rounds
+    .map((round, i) => (round.live && world.best[i] != null && (world.live?.[i] ?? null) !== (currentValue(round.live) ?? null) ? i : -1))
+    .filter((i) => i >= 0);
+  if (!stale.length) return { world, changed: false };
+  const best = world.best.slice();
+  const detail = (world.detail ?? world.best.map(() => null)).slice();
+  for (const i of stale) {
+    best[i] = null;
+    detail[i] = null;
+  }
+  return { world: { ...world, best, detail }, changed: true };
+}
+
 export function progress(world) {
   const total = world?.rounds.length ?? 0;
   const done = world ? world.best.filter((s) => s != null).length : 0;
@@ -112,12 +144,16 @@ function meanOf(scores) {
 /**
  * Store-backed World access for every game.
  * @param {ReturnType<import('./store.js').createStore>} store
+ * @param {{settingValue?: (key:string, gameId:string) => any}} [opts] current setting values for live rounds
  */
-export function createWorlds(store) {
+export function createWorlds(store, { settingValue = () => undefined } = {}) {
   return {
     load(gameId) {
       const saved = store.get(worldKey(gameId), null);
-      return isWorld(saved) ? saved : null;
+      if (!isWorld(saved)) return null;
+      const { world, changed } = clearStaleLiveRounds(saved, (key) => settingValue(key, gameId));
+      if (changed) store.set(worldKey(gameId), world);
+      return world;
     },
     save(gameId, world) {
       store.set(worldKey(gameId), world);
@@ -133,7 +169,10 @@ export function createWorlds(store) {
     record(gameId, index, score, detail) {
       const current = this.load(gameId);
       if (!current) throw new Error(`No World for ${gameId}`);
-      return this.save(gameId, recordRound(current, index, score, detail));
+      let next = recordRound(current, index, score, detail);
+      const liveKey = next.rounds[index].live;
+      if (liveKey) next = noteLiveValue(next, index, settingValue(liveKey, gameId));
+      return this.save(gameId, next);
     },
     /** Game-scoped data that outlives Worlds (ctx.memory). */
     memory(gameId) {

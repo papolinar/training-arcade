@@ -20,7 +20,7 @@ describe('build output', () => {
 
   it('REQ-14 writes index.html, sw.js, manifest and both icons', async () => {
     const files = (await filesUnder('dist')).map((f) => f.slice('dist/'.length)).sort();
-    expect(files).toEqual(['.nojekyll', 'icons/icon-180.png', 'icons/icon-512.png', 'index.html', 'manifest.webmanifest', 'sw.js']);
+    expect(files).toEqual(['icons/icon-180.png', 'icons/icon-512.png', 'index.html', 'manifest.webmanifest', 'sw.js']);
   });
 
   it('REQ-14 inlines all JS, CSS and fonts and references no external host', async () => {

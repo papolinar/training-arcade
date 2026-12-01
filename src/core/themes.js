@@ -11,6 +11,7 @@ export const REQUIRED_TOKENS = [
   '--ink', '--ink-soft', '--surface', '--surface-line', '--shadow',
   '--accent', '--accent-deep', '--accent-ink', '--secondary', '--secondary-deep', '--secondary-ink',
   '--good', '--miss', '--out', '--scrim',
+  '--rule-top', '--rule-mid', '--guide-fill', '--guide-dash', '--demo', '--demo-halo', '--demo-dot', '--demo-edge',
   '--rank-gold', '--rank-blue', '--rank-teal', '--rank-orange', '--rank-grey', '--sticker-ink',
   '--font-read', '--font-display', '--radius', '--radius-btn', '--border',
 ];
@@ -48,4 +49,19 @@ export function createThemes() {
     list: () => [...themes.values()].map(({ id, name }) => ({ value: id, label: name })),
     get current() { return current; },
   };
+}
+
+/**
+ * Reads token values for canvas drawing (canvases can't use var()).
+ * @param {Record<string, string>} names e.g. { paper: '--paper' }
+ * @param {Element} [el]
+ * @returns {Record<string, string>} same keys, resolved values
+ */
+export function readTokens(names, el = document.documentElement) {
+  const style = getComputedStyle(el);
+  return Object.fromEntries(Object.entries(names).map(([key, token]) => {
+    const value = style.getPropertyValue(token).trim();
+    if (!value) throw new Error(`Theme token ${token} is not set`);
+    return [key, value];
+  }));
 }

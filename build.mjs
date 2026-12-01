@@ -78,8 +78,6 @@ await mkdir(join(OUT, 'icons'), { recursive: true });
 await writeFile(join(OUT, 'index.html'), html);
 await writeFile(join(OUT, 'manifest.webmanifest'), manifest);
 await writeFile(join(OUT, 'sw.js'), sw);
-// GitHub Pages: serve files as-is (no Jekyll processing).
-await writeFile(join(OUT, '.nojekyll'), '');
 await Promise.all(icons.map((name) => copyFile(join(SRC, 'assets', 'icons', name), join(OUT, 'icons', name))));
 
 const total = await folderSize(OUT);

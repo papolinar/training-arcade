@@ -10,5 +10,8 @@ export const ICONS = {
   next: svg('<path d="M4 12h15"/><path d="M13 6l6 6-6 6"/>'),
   play: svg('<path d="M7 4.5v15l12-7.5z"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  undo: svg('<path d="M9 5 4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-3"/>'),
+  clear: svg('<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/>'),
+  check: svg('<path d="M4.5 12.5l5 5L19.5 7"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
 };

@@ -1,6 +1,6 @@
 # Training Arcade — Plan
 
-Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 1 done (2026-11-30), waiting for review before step 2.**
+Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) built and tested (2026-11-30), waiting for iPad + Pencil review before step 3.**
 
 ## Step 1 goal
 
@@ -91,3 +91,58 @@ Dev-time downloads (npm, one time): esbuild, vitest, @playwright/test + WebKit, 
 - Round results card is core (`core/ui/result-card.js`); a game's `finish(score, { feedback })` supplies the one feedback line.
 - Export uses the iOS share sheet when available, else a file download.
 - Commands: `npm test` (unit + build checks), `npm run test:e2e` (build + WebKit), `npm run check` (all), `npm run dev` (build + serve on :5173).
+
+## Step 2 goal
+
+Writing game, ported from Trace Time (public repo papolinar/papolinar-trace-time, MIT, same owner). Drawing input and raster scoring move to `src/core/draw/` so Spelling (step 5) and Coloring (step 6) reuse them.
+
+## Step 2 requirements
+
+| ID | Requirement | Test |
+| --- | --- | --- |
+| REQ-21 | `newWorld` builds rounds category by category (capitals, lowercase, numbers, punctuation, my name, silly sentences), items picked with the seeded RNG; every round has `group` = category id | unit |
+| REQ-22 | Round counts: Quick 16 (4/4/3/2/1/2), Standard 31 (8/8/5/4/2/4), Long = all 82 (26/26/10/11/3/6); same seed → same World | unit |
+| REQ-23 | Letter and number items are "A  A  A"; punctuation items carry the "Find the …" hint; sentences come from Trace Time's bank | unit |
+| REQ-24 | Name rounds store no text; they trace the current global Name. Changing Name clears the scores of name rounds only | unit + e2e |
+| REQ-25 | `core/draw` DrawSurface: pointer capture, coalesced points, Undo, Clear, `hasInk`; Pencil-first palm rejection: once a pen is seen, touches are ignored; a touch stroke started just before the pen lands is dropped; "Fingers can draw" off → touches ignored | unit (input rules) + e2e |
+| REQ-26 | `core/draw` raster scoring: coverage = traced letter pixels ÷ letter pixels (ink widened by tolerance); precision = ink inside the widened letter ÷ all ink; score = round(100 × min(1, cov/0.95)^1.2 × min(1, prec/0.93)) | unit (pure mask functions, no canvas) |
+| REQ-27 | Scoring runs at 0.35 scale; tolerance = font size × Picky (Easy .17 / Normal .12 / Hard .08); Picky changes scoring only, applies at once (not a content setting) | unit |
+| REQ-28 | After Done: orange overlay = missed letter, red = ink outside; Done with no ink shows "Trace the gray letters first!" and does not score | e2e |
+| REQ-29 | Results via core card and shared ranks only (no Trace Time thresholds); feedback line names the weaker side (e.g. "Trace all of each letter" / "Stay inside the letters") | unit + e2e |
+| REQ-30 | "Show me" stroke-order demo for single letters/numbers (Trace Time `strokes.js`), auto-plays when setting "Show me first" is on (default on); button hidden for items without strokes | e2e |
+| REQ-31 | Sheet colours (paper, rules, guide fill/dash, ink, demo, missed, outside) come from theme tokens; no hex outside `themes/` | lint-style test (existing) |
+| REQ-32 | Rotation/resize re-lays out the sheet (ink clears, as in Trace Time); Skip is the core button; World resumes after reload | e2e |
+| REQ-33 | Writing home card shows per-category scores (via `groupScores`) | e2e |
+| REQ-34 | Playwright WebKit, iPad portrait/landscape + iPhone: trace one item with synthetic pen strokes, Done, see the results card with a rank | e2e |
+| REQ-35 | `build.mjs` no longer writes `.nojekyll`; build test updated | build test |
+
+## Step 2 files
+
+```
+src/core/draw/surface.js     DrawSurface: layered canvases, DPR sizing, pointer capture, coalesced points, undo/clear, lock
+src/core/draw/pen-rules.js   Pencil-first palm rejection (pure)
+src/core/draw/raster.js      compareMasks + coverageScore (pure), rasterize / paintOverlay / strokePath (canvas)
+src/games/writing/index.js   module contract, round UI (Show me, Undo, Clear, Done)
+src/games/writing/content.js categories, items per length, tolerances, score goals, punctuation, sentences
+src/games/writing/rounds.js  World building, trace text, feedback line, home-card summary (pure)
+src/games/writing/sheet.js   ruled-sheet layout, guide drawing, letter masks
+src/games/writing/strokes.js stroke-order data (copied from Trace Time)
+src/games/writing/demo.js    "Show me" animation
+src/games/writing/icon.js    pencil icon (home card + module)
+test/unit/draw.test.js, test/unit/writing.test.js, test/e2e/writing.spec.js
+```
+
+## Step 2 decisions (approved 2026-11-30)
+
+- **No Name set:** name rounds stay in the World and say "Ask a grown-up to add your name in Settings"; he can Skip them.
+- **Live rounds (core):** instead of a game hook, a round spec may carry `live: '<settingKey>'`. `worlds.record` stores the setting's value in `world.live[i]`; `worlds.load` clears the score of any live round whose setting has changed since. Works on the home card without loading the game. `createWorlds(store, { settingValue })` gets values from settings.
+- **Picky and Show me first** are Writing-only settings, not content settings: they apply at once.
+- **Rotation** re-lays out the sheet and clears the ink (as Trace Time).
+- **Sheet colours:** new required theme tokens `--rule-top --rule-mid --guide-fill --guide-dash --demo --demo-halo --demo-dot --demo-edge`; canvases read tokens through `readTokens()` in `core/themes.js`. Scoring masks draw in plain black (alpha only).
+- **Palm rejection** state lives for the app session (once the Pencil is seen, fingers stay off), as in Trace Time.
+- **Icons:** undo, clear, check added to `core/ui/icons.js`.
+
+## Step 2 notes
+
+- Playwright's WebKit reports glyph ink bounds as the full advance width, so in test screenshots the "Show me" strokes sit left of the letter. Trace Time used the same maths and lined up in real Safari; check this on the iPad.
+- Tests: 25 unit tests (`draw.test.js`, `writing.test.js`), 9 e2e tests × 3 viewports (`writing.spec.js`). `npm run check` passes. `dist/` 195 KB.
