@@ -6,6 +6,7 @@
 import { PRACTICE_TOKENS } from '../core/themes.js';
 import { svgUrl, pickTokens } from './svg-art.js';
 import { mountBlocks } from './platformer-blocks.js';
+import { overscroll } from './platformer-eggs.js';
 import notebook from './notebook.js';
 
 const C = {
@@ -150,6 +151,7 @@ export default {
     ring: '<circle cx="50" cy="50" r="35" stroke-dasharray="none" stroke-width="3" opacity="0.7"/>',
   },
   sounds,
+  overscroll,
   /** Floating brick and star blocks the child can tap on the home screens (decoration only). */
   decor: (layer, env) => mountBlocks(layer, {
     ...env,

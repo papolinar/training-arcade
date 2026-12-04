@@ -391,3 +391,30 @@ button.toast { cursor: pointer; }
 }
 @keyframes coin-spin { 50% { scale: 0.35 1; } }
 @keyframes coin-sparkle { 50% { scale: 1; rotate: 45deg; } 100% { scale: 0; rotate: 90deg; } }
+
+/* ---------- Overscroll easter eggs (shown only while the page rubber-bands) ---------- */
+.overscroll {
+  left: 0;
+  right: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: none;
+}
+.overscroll.above { position: absolute; bottom: 100%; justify-content: flex-end; }
+.overscroll.below { position: fixed; top: 100%; justify-content: flex-start; }
+.overscroll > svg { display: block; flex: none; width: 100%; height: auto; }
+.overscroll .egg-spin { transform-box: fill-box; transform-origin: center; animation: egg-spin 2.4s ease-in-out infinite; }
+.overscroll .egg-bob { animation: egg-bob 3s ease-in-out infinite; }
+.overscroll .egg-sway { transform-box: view-box; animation: egg-sway 2.6s ease-in-out infinite; }
+.overscroll .egg-twinkle { transform-box: fill-box; transform-origin: center; animation: egg-twinkle 1.6s ease-in-out calc(var(--i, 0) * 0.4s) infinite; }
+.overscroll .egg-fly { animation: egg-fly 9s linear infinite; }
+.overscroll .egg-flap-a { animation: egg-flap 0.5s steps(1) infinite; }
+.overscroll .egg-flap-b { animation: egg-flap 0.5s steps(1) -0.25s infinite; }
+@keyframes egg-spin { 50% { scale: 0.08 1; } }
+@keyframes egg-bob { 50% { translate: 0 -8px; } }
+@keyframes egg-sway { 50% { rotate: 3deg; } }
+@keyframes egg-twinkle { 50% { scale: 0.3; opacity: 0.4; } }
+@keyframes egg-fly { from { translate: -220px 0; } to { translate: 1040px 0; } }
+@keyframes egg-flap { 50% { opacity: 0; } }

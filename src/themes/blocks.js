@@ -6,6 +6,7 @@
 import { createRng } from '../core/rng.js';
 import { PRACTICE_TOKENS } from '../core/themes.js';
 import { svgUrl, pixelGridSvg, weightedPick, pickTokens } from './svg-art.js';
+import { overscroll } from './blocks-eggs.js';
 import notebook from './notebook.js';
 
 export const TILE = 16;
@@ -136,4 +137,5 @@ export default {
     face: `<path d="${STEPPED_FACE}"/>`,
     ring: `<path d="${STEPPED_RING}" stroke-dasharray="none" stroke-width="3" opacity="0.5"/>`,
   },
+  overscroll: overscroll(gridSvg(stoneGrid())),
 };

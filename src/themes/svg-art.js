@@ -49,3 +49,22 @@ export function weightedPick(weighted, r) {
 export function pickTokens(tokens, names) {
   return Object.fromEntries(names.map((name) => [name, tokens[name]]));
 }
+
+/**
+ * Points of a five-point star for an SVG `points` attribute.
+ * @param {number} cx
+ * @param {number} cy
+ * @param {number} outer tip radius
+ * @param {number} inner notch radius
+ */
+export function starPoints(cx, cy, outer, inner) {
+  return Array.from({ length: 10 }, (_, i) => {
+    const angle = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 ? inner : outer;
+    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+  }).join(' ');
+}
+
+/** Inline SVG for an overscroll panel: a fixed-size scene that scales to the panel width. */
+export const sceneSvg = (width, height, body) => (
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" aria-hidden="true">${body}</svg>`);

@@ -2,6 +2,8 @@
  * Notebook: school paper, blue rules, red margin line, gold star stickers.
  * The default theme and the one closest to the Writing sheet.
  */
+import { overscroll } from './notebook-eggs.js';
+
 const BUMPS = 14;
 
 /** Scalloped sticker outline (100×100 box). */
@@ -81,4 +83,5 @@ export default {
     face: `<path d="${SCALLOP_PATH}"/>`,
     ring: '<circle cx="50" cy="50" r="34"/>',
   },
+  overscroll,
 };

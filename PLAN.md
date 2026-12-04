@@ -270,9 +270,11 @@ test/unit/themes.test.js, test/e2e/themes.spec.js
 | --- | --- | --- |
 | REQ-63 | Rhythm strip: an extra tap is an X (not a dot) in its own `--extra` colour (a practice token, same in every theme), unlike every grade, tap dot and accent in Notebook, Blocks and Platformer; the legend matches. "Good" uses its own `--grade-good` practice token (Notebook blue), so all five legend colours differ in every theme | unit + e2e |
 | REQ-64 | Platformer: the floating brick and star blocks are DOM decoration behind every screen (`pointer-events: none`). A tap on bare background over a block bumps it (bump sound); every 8–12 block taps (about 1 in 10, counted across blocks) a star coin of our own design rises, sparkles and fades (coin chime). Taps on controls, cards and rounds never reach the blocks; nothing is prevented. Sound setting and `prefers-reduced-motion` (no movement) apply; other themes have no blocks | unit + e2e |
+| REQ-65 | Overscroll easter eggs: each theme has a scene just above and just below the page, seen only when the iPad/iPhone page rubber-bands past an end. Notebook: doodle patterns and a Cool S above, a "Do your best!" sticky note with a smiley and kids' crayon drawings below. Blocks: a pixel bird flapping past clouds above, cave pockets with five kinds of rare gem blocks below. Platformer: a kid in a propeller cap fishing from a cloud above, two pipes leading to a big spinning "50" star coin below. Scenes add no scroll height, never overlap the screen, take no taps, use only theme-file colours and our own art, and stop animating under reduced motion | unit + e2e |
 
 - Themes may carry `decor(layer, { play })` → unmount; `core/app.js` mounts it in one `.theme-decor` layer when the theme changes.
 - e2e for REQ-64 uses an 844 px tall iPhone viewport (installed app); in Safari's 664 px tab the block row sits behind the Rhythm card.
+- Overscroll scenes (`core/ui/overscroll.js`): the top one is absolute above the document (negative overflow never scrolls); the bottom one is fixed just under the viewport (never adds scroll height). Both rely on iOS painting them while the page bounces; only the device can confirm that.
 
 ## Step 4 goal (Math, after themes)
 

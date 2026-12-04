@@ -22,6 +22,7 @@ import { exportAll, importAll } from './store.js';
 import { progress } from './world.js';
 import { openSettingsSheet } from './ui/sheet.js';
 import { showToast } from './ui/toast.js';
+import { mountOverscroll } from './ui/overscroll.js';
 import { homeScreen } from './screens/home.js';
 import { gameHomeScreen } from './screens/game-home.js';
 import { roundScreen } from './screens/round.js';
@@ -113,12 +114,14 @@ export function createApp(root, services) {
     mountDecor(theme);
   }
 
-  /** A theme's optional tappable decoration, in one layer behind every screen. */
+  /** A theme's optional decoration: tappable things behind every screen, and scenes past the page ends. */
   function mountDecor(theme) {
     if (decor.themeId === theme.id) return;
     decor.unmount?.();
+    decor.unmountOverscroll?.();
     decor.layer?.remove();
     decor = { themeId: theme.id };
+    if (theme.overscroll) decor.unmountOverscroll = mountOverscroll(theme.overscroll);
     if (!theme.decor) return;
     decor.layer = h('div', { class: 'theme-decor', 'aria-hidden': 'true', 'data-testid': 'theme-decor' });
     document.body.append(decor.layer);
