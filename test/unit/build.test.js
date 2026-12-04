@@ -71,12 +71,15 @@ describe('theme fonts', () => {
 });
 
 describe('source rules', () => {
+  const CONTENT_COLOUR_FILES = new Set(['src/games/coloring/content.js']);
   const COLOUR = /(?<![\w-])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\w-])|\brgba?\(|\bhsla?\(/i;
 
   it('REQ-13 colours appear only in themes/ (everything else reads tokens)', async () => {
     const offenders = [];
     for (const file of await filesUnder('src')) {
       if (!/\.(js|css|html)$/.test(file) || file.startsWith('src/themes/') || file.startsWith('src/assets/')) continue;
+      // Crayon colours are content (the pencils in the box), not theme colours.
+      if (CONTENT_COLOUR_FILES.has(file)) continue;
       const lines = (await readFile(file, 'utf8')).split('\n');
       lines.forEach((line, i) => { if (COLOUR.test(line)) offenders.push(`${file}:${i + 1}: ${line.trim()}`); });
     }

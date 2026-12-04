@@ -30,7 +30,13 @@ Build order from SPEC. One step per session; run `npm run check` before closing 
   - [x] Unit tests (`math.test.js`) + WebKit e2e (`math.spec.js`) at iPad and iPhone, all three themes
   - [x] `npm run check` green; summary + iPad checklist for the user
   - [x] Manual check on iPad (2026-12-03); committed
+- [x] 7. Coloring (moved ahead of Typing and Spelling, 2026-12-03; built, `npm run check` green). REQ-82..100 in PLAN.md
+  - [x] Plan + open questions approved (2026-12-03; eraser added as REQ-100)
+  - [x] Core: DrawSurface per-stroke style, pressure, custom stroke painter, layers above ink, strokes kept on resize (Writing unchanged)
+  - [x] `src/games/coloring/`: pictures (SVG paths, 3 levels), crayon tray, grain brush, eraser, scoring, habits, gap finder, round UI
+  - [x] Unit tests (`coloring.test.js`) + WebKit e2e (`coloring.spec.js`) at iPad and iPhone, all three themes
+  - [x] `npm run check` green; summary + iPad checklist for the user
+  - [x] Manual check on iPad with Apple Pencil (2026-12-03: looks good); committed + pushed
 - [ ] 5. Typing (on-screen keyboard component)
 - [ ] 6. Spelling (DrawSurface, speech, parent review)
-- [ ] 7. Coloring (DrawSurface, brush, habit metrics)
 - [ ] 8. Performance pass, on-device QA (themes done in 8a)

@@ -1,6 +1,6 @@
 # Training Arcade — Plan
 
-Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) done and checked on iPad with Pencil (2026-11-30). Step 3 (Rhythm, moved ahead of Math) done and checked on iPad (2026-11-30); airplane-mode check pending on the deployed app. Step 8 themes (Blocks, Platformer), moved ahead of Math: done and approved (2026-11-30). Step 4 Math done and checked on iPad (2026-12-03). Typing, Spelling, Coloring come after.**
+Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) done and checked on iPad with Pencil (2026-11-30). Step 3 (Rhythm, moved ahead of Math) done and checked on iPad (2026-11-30); airplane-mode check pending on the deployed app. Step 8 themes (Blocks, Platformer), moved ahead of Math: done and approved (2026-11-30). Step 4 Math done and checked on iPad (2026-12-03). Step 7 Coloring is current (moved ahead of Typing and Spelling); requirements approved 2026-12-03, built, checked on iPad (2026-12-03), committed. Typing and Spelling come next.**
 
 ## Step 1 goal
 
@@ -333,3 +333,70 @@ test/unit/math.test.js, test/e2e/math.spec.js (contrast helpers moved to test/e2
 - A correct answer moves on after 0.9 s; a shown answer waits for Next (or Enter).
 - `decor.spec.js` REQ-64 (coin within 12 taps) failed once on iPhone under full parallel load and passed on rerun; looks timing-related, not Math.
 - Not tested automatically: how the pad feels on the iPad, the Beat-the-clock pace, and whether the pictures are clear at a glance.
+
+## Step 7 goal (Coloring, moved ahead of Typing and Spelling, 2026-12-03)
+
+Coloring game: one round is one original line-art picture coloured with a grainy pencil brush from a 12-colour tray. Scored on coverage and staying inside, plus three colouring habits (edge first, same-direction strokes, no gaps) coached live and after the round. Reuses `core/draw`.
+
+## Step 7 requirements (approved 2026-12-03, eraser added)
+
+| ID | Requirement | Test |
+| --- | --- | --- |
+| REQ-82 | Settings: Level 1–3 (content, default 1); Picky Easy / Normal / Hard (default Normal, applies at once, scoring only) | unit |
+| REQ-83 | `newWorld` picks Quick 2 / Standard 3 / Long 5 pictures for the level with the seeded RNG, no repeats in a World; same seed → same World | unit |
+| REQ-84 | Pictures are original SVG paths in `content.js` on a square 1000-unit page. Each level has at least 5 pictures: L1 one big region, thick outline; L2 2–3 regions; L3 4–6 smaller regions, thin outline. Regions are listed in paint order; a region's area is its path minus the regions painted after it | unit (region counts, line widths, every region has area) |
+| REQ-85 | Each region shows a small suggested-colour dot; the tray has 12 crayon colours (content, in `content.js`; build test allow list updated); the chosen colour never changes the score | unit + e2e |
+| REQ-86 | DrawSurface extensions, Writing unchanged: per-stroke style captured at stroke start, pointer pressure stored per point, optional custom stroke painter, layers above the ink (no pointer events), optional "keep strokes on resize" that scales them with a square page | unit + existing Writing e2e |
+| REQ-87 | Pencil brush: paper-grain texture fixed to the page, Pencil pressure sets opacity (fingers and mouse use a fixed middle opacity), strokes layer and darken where they overlap; ink is not clipped, the outline is drawn above the ink so it stays crisp | e2e (pixels: grain varies, pressure changes alpha) |
+| REQ-88 | Undo removes the last stroke; no fill bucket, no Clear. Done with no ink shows "Colour the picture first!" and does not score | e2e |
+| REQ-89 | Coverage = solid ink pixels inside the regions' visible area (outline excluded) ÷ that area; precision = ink inside the regions + outline + Picky band ÷ all ink. Grain and pressure don't affect scoring. Raster at 0.35 scale | unit (pure masks) |
+| REQ-90 | Base = 100 × min(1, cov/0.95)^1.2 × min(1, prec/0.97); final = round(0.85 × base + 5 × habits passed) | unit |
+| REQ-91 | Habit "edge first": in a region, the first strokes (first 25 % of its ink length, at least 1 stroke) keep ≥ 70 % of their points within 6 px inside the border; passes when most coloured regions pass | unit |
+| REQ-92 | Habit "same direction": stroke segment angles (axial, length-weighted) have low spread and few reversals (back-and-forth) per 100 px of ink; scribbling fails with "Try slow strokes going the same way" | unit |
+| REQ-93 | Habit "no gaps": white holes inside a region larger than 1 % of its area (ignoring a thin strip along the border) are found and ringed on the overlay; passes when there are none | unit |
+| REQ-94 | After Done: Writing's orange (missed) / red (outside) overlay plus gap rings; results via `ctx.finish(score, { feedback, detail })`; feedback names the weakest part (coverage, staying inside, or a habit tip); no rank logic in the game | unit + e2e |
+| REQ-95 | Live coaching while colouring, at most once per picture per habit: scribbling well past the limit → "Try slow strokes going the same way"; a region started in the middle → "Try tracing the edge first". Small bubble, hides by itself | unit (triggers) + e2e |
+| REQ-96 | Layout: square page as large as fits; tray beside the page in landscape, below in portrait/iPhone; swatches ≥ 44 px (56 on iPad), selected one marked; rotation keeps the colouring (strokes scale) | e2e |
+| REQ-97 | Page stays white with dark outlines in Notebook, Blocks, Platformer; UI colours from theme tokens only (source-rule test); outline vs page passes the contrast check | e2e |
+| REQ-98 | Game home `summarize(world)`: pictures done and habits earned, e.g. "Habits: edge 2, smooth 1, no gaps 3" | unit |
+| REQ-100 | Eraser: a tool in the tray next to the crayons; eraser strokes remove ink (pencil and earlier strokes) along their path, Undo removes them like any stroke; erased ink doesn't count for coverage or precision; eraser strokes are ignored by the habit checks | unit (masks) + e2e |
+| REQ-99 | Playwright WebKit, iPad portrait/landscape + iPhone: colour one picture with synthetic pen strokes (pressure), Undo, Done, overlay + results card; reload mid-World shows the same picture; Next round ready in < 1 s | e2e |
+
+## Step 7 decisions (defaults approved 2026-12-03)
+
+1. Crossing an inner line (stem colour into the apple) isn't counted by the spec's precision (only ink outside all regions). [Follow the spec: only the outer border counts. Inner lines are coached, not scored.]
+2. Picky band sizes aren't given. [Easy 12 / Normal 8 / Hard 4 units on the 1000-unit page, i.e. about 7 / 5 / 2 px on the iPad page.]
+3. Pencil width isn't given. [Per level: L1 26, L2 20, L3 14 units (about 16 / 12 / 9 px on iPad). No width picker. Eraser is wider: 1.5 × the pencil.]
+4. Gap fringe: an uncoloured thin strip along the whole border would count as one huge "hole". [Ignore pixels within 4 units of the border when finding gaps; the orange overlay still shows them.]
+5. Habit thresholds (spread, reversals, 70 %) are guesses. [Ship them as constants in `content.js`; tune after the iPad check.]
+6. 12 colours. [Red, orange, yellow, lime, green, sky, blue, purple, pink, peach, brown, grey; no black so outlines stay readable.]
+7. Rotation: Writing clears ink on rotate; losing a colouring would hurt more. [Keep and scale strokes on Coloring's square page.]
+8. Pictures: 5 per level, all original simple shapes (e.g. L1 apple, star, balloon, heart, fish; L2 adds parts like leaf + stem; L3 house, rocket, tree, butterfly, ...). [As listed; I draw them as simple geometric paths.]
+9. Eraser (added by the maintainer). [Round tool next to Undo; cuts ink along its path, 1.5 × the pencil width; erased ink doesn't score; eraser strokes don't count for habits.]
+10. Pictures are polygons (curves sampled by `shapes.js`), not SVG path strings, so Node tests can check regions with point-in-polygon. `toSvgPath` exports them.
+11. "Edge first" window: a region's first strokes up to 80 % of its border length (not a share of all ink, which overshoots on big regions). Near = within half the pencil + 9 units of the border (the stroke edge within about 6 px).
+12. A line hidden under a later region is not drawn (the water line doesn't show through the hull); masks use the same visible lines.
+
+## Step 7 files
+
+```
+src/core/draw/surface.js      + per-stroke style/type, pressure per point, `paint` painter, `layersAbove`, `resizeStrokes: 'scale'`, `onStrokeEnd`, `strokeRecords`
+src/core/ui/icons.js          + eraser
+src/games/coloring/index.js   module contract, settings, round UI (page, tray, eraser, Undo, Done, live tip)
+src/games/coloring/content.js pictures (15, 5 per level), 12 crayons, widths, Picky bands, habit and tip constants
+src/games/coloring/shapes.js  polygons, smooth curves, star, heart, labelAt (pure)
+src/games/coloring/habits.js  label grid + distance, edge first, same direction, gaps, live coach (pure)
+src/games/coloring/scoring.js World rounds, base/final score, feedback, summary (pure)
+src/games/coloring/brush.js   grain dab brush with pressure, eraser
+src/games/coloring/page.js    paper, dots, outlines, scoring masks, label grid, gap rings
+src/games/coloring/icon.js, style.css
+test/unit/coloring.test.js, test/e2e/coloring.spec.js; build.test.js allow-lists coloring/content.js for crayon hex colours
+```
+
+## Step 7 notes
+
+- Tests: 20 unit tests (`coloring.test.js`), 10 e2e tests × 3 viewports (`coloring.spec.js`), screenshots per theme in `test-results/coloring-shots/`. `npm run check` passes (154 unit, 207 e2e). `dist/` 292 KB.
+- iPhone: the round frame leaves about 304 px, so the tray is 6 × 2 at 44 px and the eraser sits with Undo and Done.
+- With four games, the iPhone home cards cover the Platformer block row; `decor.spec.js` now taps a block on the Rhythm game home when the home screen has none.
+- `coloring.spec.js` REQ-95 (live tip) failed once on iPhone during a slow full run and passed on 4 reruns; cause unknown.
+- Not tested automatically: Pencil pressure range and grain feel, palm rejection while colouring, whether the habit thresholds feel fair.

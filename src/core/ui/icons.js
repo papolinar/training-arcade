@@ -16,4 +16,5 @@ export const ICONS = {
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   backspace: svg('<path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>'),
   hint: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),
+  eraser: svg('<path d="M14 4.5l5.5 5.5-9 9H6l-2.5-2.5z"/><path d="M9.5 9l5.5 5.5"/><path d="M10.5 19H20"/>'),
 };

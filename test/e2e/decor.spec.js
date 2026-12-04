@@ -23,10 +23,22 @@ const openBlocks = (page) => page.evaluate(() => [...document.querySelectorAll('
   return { index, x, y, kind: el.dataset.kind, open: top?.matches('main.screen:not(.round), body, #app') ?? false };
 }).filter((b) => b.open));
 
+/**
+ * Blocks on bare background: on the app home, or (when the game cards cover the
+ * block row, as on iPhone with four games) on the Rhythm game home.
+ */
+async function bareBlocks(page) {
+  const onHome = await openBlocks(page);
+  if (onHome.length) return onHome;
+  await page.getByTestId('card-rhythm').click();
+  await expect(page.getByTestId('game-home-rhythm')).toBeVisible();
+  return openBlocks(page);
+}
+
 test('REQ-64 Platformer: a tapped block bumps; a star coin pops out within 12 taps, then goes', async ({ page }, info) => {
   await seed(page, 'platformer');
   await openApp(page, '/');
-  const blocks = await openBlocks(page);
+  const blocks = await bareBlocks(page);
   expect(blocks.length, 'a block shows on bare background').toBeGreaterThan(0);
   const star = blocks.find((b) => b.kind === 'star') ?? blocks[0];
 
@@ -36,9 +48,10 @@ test('REQ-64 Platformer: a tapped block bumps; a star coin pops out within 12 ta
   await expect(page.getByTestId('decor-coin')).toHaveCount(1);
   await page.screenshot({ path: `test-results/theme-shots/${info.project.name}-platformer-6-coin.png` });
   await expect(page.getByTestId('decor-coin')).toHaveCount(0, { timeout: 2000 });
-  // The home screen is still usable: tapping blocks changed nothing else.
-  await page.getByTestId('card-rhythm').click();
-  await expect(page.getByTestId('game-home-rhythm')).toBeVisible();
+  // The screen is still usable: tapping blocks changed nothing else.
+  if (await page.getByTestId('card-rhythm').count()) await page.getByTestId('card-rhythm').click();
+  await page.getByTestId('start').click();
+  await expect(page.locator('.rhythm-round')).toHaveCount(1);
 });
 
 test('REQ-64 blocks never take a tap: they sit behind every screen and ignore taps on controls', async ({ page }) => {
@@ -82,7 +95,7 @@ test('REQ-64 reduced motion: a tapped block does not move; the coin still shows 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page, 'platformer');
   await openApp(page, '/');
-  const [block] = await openBlocks(page);
+  const [block] = await bareBlocks(page);
   // The bump class lasts 300 ms, too short to catch reliably after a real tap; set it directly to read the style.
   expect(await page.evaluate(() => {
     const el = document.querySelector('.decor-block');
