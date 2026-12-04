@@ -18,13 +18,18 @@ Build order from SPEC. One step per session; run `npm run check` before closing 
   - [x] Unit tests (`rhythm.test.js`) + WebKit e2e (`rhythm.spec.js`), `npm run check` green
 - [x] 3a. Manual check on iPad over the local network (2026-11-30): note heads moved onto their beats with red tap lines, visuals follow heard time, 4-beat count-in added to calibration; committed + pushed
   - [ ] Airplane-mode check on the installed app (needs the HTTPS deploy)
-- [ ] 8a. **Current step:** Blocks and Platformer themes (moved ahead of Math, 2026-11-30). REQ-52..62 in PLAN.md
+- [x] 8a. Blocks and Platformer themes (moved ahead of Math, 2026-11-30). REQ-52..62 in PLAN.md
   - [x] Plan + open questions approved
   - [x] Core: frame tokens out of app.css, theme sound packs, theme-aware stickers
   - [x] `themes/blocks.js` (generated textures, pixel font) and `themes/platformer.js` (sky, hills, blocks, chiptune, S sparkle)
   - [x] Unit + WebKit e2e tests, screenshots per theme, `npm run check` green
   - [x] Reviewed and approved (2026-11-30); committed + pushed
-- [ ] 4. Math
+- [x] 4. Math (2026-12-03). REQ-65..81 in PLAN.md
+  - [x] Plan + open questions approved (2026-12-03)
+  - [x] `src/games/math/`: problem generation (pure), tries + scoring (pure), pad, pictures, hints, timer, round UI
+  - [x] Unit tests (`math.test.js`) + WebKit e2e (`math.spec.js`) at iPad and iPhone, all three themes
+  - [x] `npm run check` green; summary + iPad checklist for the user
+  - [x] Manual check on iPad (2026-12-03); committed
 - [ ] 5. Typing (on-screen keyboard component)
 - [ ] 6. Spelling (DrawSurface, speech, parent review)
 - [ ] 7. Coloring (DrawSurface, brush, habit metrics)

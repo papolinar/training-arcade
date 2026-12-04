@@ -1,6 +1,6 @@
 # Training Arcade — Plan
 
-Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) done and checked on iPad with Pencil (2026-11-30). Step 3 (Rhythm, moved ahead of Math) done and checked on iPad (2026-11-30); airplane-mode check pending on the deployed app. Now: step 8 themes (Blocks, Platformer), moved ahead of Math: done and approved (2026-11-30). Math, Typing, Spelling, Coloring come after.**
+Source of truth: the implementation spec (SPEC), kept locally and out of git because it has personal details. This file holds the current step, its requirements, and decisions. Status: **step 2 (Writing) done and checked on iPad with Pencil (2026-11-30). Step 3 (Rhythm, moved ahead of Math) done and checked on iPad (2026-11-30); airplane-mode check pending on the deployed app. Step 8 themes (Blocks, Platformer), moved ahead of Math: done and approved (2026-11-30). Step 4 Math done and checked on iPad (2026-12-03). Typing, Spelling, Coloring come after.**
 
 ## Step 1 goal
 
@@ -273,3 +273,63 @@ test/unit/themes.test.js, test/e2e/themes.spec.js
 
 - Themes may carry `decor(layer, { play })` → unmount; `core/app.js` mounts it in one `.theme-decor` layer when the theme changes.
 - e2e for REQ-64 uses an 844 px tall iPhone viewport (installed app); in Safari's 664 px tab the block row sits behind the Rhythm card.
+
+## Step 4 goal (Math, after themes)
+
+Math game, BC Grade 2: one round is a set of 5 problems answered on a big on-screen number pad. Level 1–4 sets the number ranges; operation toggles add × and ÷, always shown with a picture. Hints (ten-frame, base-ten blocks) are free. Scored per set by tries.
+
+## Step 4 requirements (approved 2026-12-03)
+
+| ID | Requirement | Test |
+| --- | --- | --- |
+| REQ-65 | Settings: Level 1–4 (content, default 2); toggles Add, Subtract, Multiply, Divide (content, default Add + Subtract on; all off → Add only); Beat the clock (default off, applies at once) | unit |
+| REQ-66 | `newWorld` builds Quick 3 / Standard 5 / Long 8 sets of 5 problems from the seeded RNG; each problem stores op, numbers, answer, form and picture layout; same seed → same World, so a resumed World is identical | unit |
+| REQ-67 | + and − ranges. L1: facts to 10. L2: facts to 20; in each set ⌈2/5 × its ± problems⌉ bridge 10 (8 + 5, 13 − 5). L3: 2-digit ± 1-digit and 2-digit ± tens, results ≤ 100, no regrouping. L4: 2-digit ± 2-digit, results ≤ 100, with regrouping | unit |
+| REQ-68 | L4 missing-number: in each set ⌈2/5 × its ± problems⌉ are `a + ? = c`, `? + b = c` or `c − ? = b`, with totals 11–20 | unit |
+| REQ-69 | × as equal groups or an array: L1 2–3 groups of 1–5; L2–4 2–5 groups of 1–5. ÷ as sharing onto plates, no remainders, at least 1 each: L1 total ≤ 10 between 2; L2–3 total ≤ 20 between 2–5; L4 total ≤ 25 between 2–5 | unit |
+| REQ-70 | No negative numbers anywhere; no problem repeats within a World. If an operation's pool is smaller than the World needs (e.g. only × at L1, Long), it repeats only after the pool is used up | unit |
+| REQ-71 | Each set spreads its 5 problems across the enabled operations as evenly as possible, in shuffled order | unit |
+| REQ-72 | × and ÷ always show their picture (dots in groups or an array; cookies and plates) next to the number sentence; inline SVG, colours from theme tokens | unit (layout) + e2e |
+| REQ-73 | Number pad 0–9, ⌫, ✓ (keys ≥ 64 px on iPad, ≥ 56 on iPhone); the game never focuses a native input; up to 3 digits; ✓ does nothing when empty; hardware 0–9, Backspace, Enter work, key repeat ignored | e2e |
+| REQ-74 | Tries: right → check mark, sound, next problem after a short pause. First wrong → "Try again", entry clears. Second wrong → the answer shows with its picture and a Next button | unit (try state) + e2e |
+| REQ-75 | Hint button: ten-frame(s) when all numbers ≤ 20, base-ten blocks when larger; for × skip-count labels on the groups, for ÷ the cookies dealt onto the plates. Hints never change the score | unit + e2e |
+| REQ-76 | Score per set: first try 1, second try 0.5, else 0; score = round(100 × sum / 5) via `ctx.finish(score, { feedback, detail })`; feedback e.g. "4 right first try, 1 on the second try"; no rank logic in the game | unit |
+| REQ-77 | Beat the clock on: a countdown bar per problem (20 s at L1–2, 30 s at L3–4, paused while the answer is shown); running out counts as a wrong try. Off: no timer on screen | unit + e2e |
+| REQ-78 | Game home shows `summarize(world)`, e.g. "Right first try: 18 of 25" | unit |
+| REQ-79 | Looks right in Notebook, Blocks, Platformer: tokens only (existing source-rule test), pad and sentence text pass the contrast check | e2e |
+| REQ-80 | Playwright WebKit, iPad portrait/landscape + iPhone: one set via the pad (right, wrong then right, wrong twice → answer shown), hint opens, results card; hardware keys; reload mid-World shows the same problems | e2e |
+| REQ-81 | Unmount clears timers and key listeners | e2e |
+
+## Step 4 decisions (open questions, defaults approved 2026-12-03)
+
+1. Zero: allowed as an operand? [No zero operands; 0 allowed as an answer, e.g. 7 − 7.]
+2. L4 missing-number size: the spec's example is a fact to 20 (8 + ? = 15). [Missing-number problems use facts to 20, not 2-digit regrouping.]
+3. Beat the clock rules aren't in the spec. [Per-problem bar as REQ-77; a time-out is a wrong try.]
+4. × at L4 "up to 5 × 5" equals L2's "2–5 groups of 1–5". [Same range; only ÷ grows to 25.]
+5. ÷ picture shows the answer only after sharing. [Cookies in a pile + empty plates; Hint or the reveal deals them out.]
+6. Small pools (only × at L1 has 10 facts, Long needs 40). [Repeat after the pool is used up, REQ-70.]
+
+## Step 4 files
+
+```
+src/games/math/index.js      module contract, settings, set flow (tries, hint, reveal, timer)
+src/games/math/content.js    sets per length, level tables for × and ÷, timer seconds, credits
+src/games/math/problems.js   pools per level, no-repeat dealer, set slots, World rounds (pure)
+src/games/math/scoring.js    tries, set score, feedback line, home summary (pure)
+src/games/math/countdown.js  pausable Beat-the-clock countdown (pure)
+src/games/math/pictures.js   groups, arrays, plates, ten-frames, base-ten blocks as SVG strings
+src/games/math/pad.js        number pad + hardware keys
+src/games/math/icon.js, style.css
+src/core/ui/icons.js         + backspace, hint
+test/unit/math.test.js, test/e2e/math.spec.js (contrast helpers moved to test/e2e/helpers.js)
+```
+
+## Step 4 notes
+
+- Tests: 22 unit tests (`math.test.js`), 10 e2e tests × 3 viewports (`math.spec.js`), screenshots per theme in `test-results/math-shots/`. `npm run check` passes (134 unit, 177 e2e). `dist/` 270 KB.
+- Hint button says just "Hint" (the kind is in `data-kind`); longer labels wrapped on iPhone.
+- Dots, blocks and cookies use practice tokens (`--grade-good` blue, `--miss` orange), so the two colours stay apart in every theme (Platformer's red accent was too close to orange).
+- Short portrait screens (≤ 760 px tall, iPhone in a Safari tab): 56 px keys, Hint moves next to the progress dots, the "Problem N of 5" text hides (the dots show it).
+- A correct answer moves on after 0.9 s; a shown answer waits for Next (or Enter).
+- `decor.spec.js` REQ-64 (coin within 12 taps) failed once on iPhone under full parallel load and passed on rerun; looks timing-related, not Math.
+- Not tested automatically: how the pad feels on the iPad, the Beat-the-clock pace, and whether the pictures are clear at a glance.

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openApp, startPlaying, finishWithScore } from './helpers.js';
+import { openApp, startPlaying, finishWithScore, expectReadable } from './helpers.js';
 
 const THEMES = ['notebook', 'blocks', 'platformer'];
 const SHOTS = 'test-results/theme-shots';
@@ -13,46 +13,6 @@ async function seed(page, global, games = {}) {
       sessionStorage.setItem('seeded', '1');
     }
   }, { global, games });
-}
-
-/**
- * WCAG contrast of each element's text against the first opaque background behind it.
- * Returns the lowest ratio per selector.
- */
-function lowestContrast(page, selectors) {
-  return page.evaluate((list) => {
-    const parse = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
-    const lum = ([r, g, b]) => {
-      const lin = [r, g, b].map((v) => v / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-    };
-    const backgroundOf = (el) => {
-      for (let node = el; node; node = node.parentElement) {
-        const rgba = parse(getComputedStyle(node).backgroundColor);
-        if (rgba.length === 3 || rgba[3] === 1) return rgba;
-      }
-      return null;
-    };
-    const out = {};
-    for (const selector of list) {
-      const ratios = [...document.querySelectorAll(selector)].map((el) => {
-        const bg = backgroundOf(el);
-        if (!bg) return null;
-        const [hi, lo] = [lum(parse(getComputedStyle(el).color)), lum(bg)].sort((a, b) => b - a);
-        return (hi + 0.05) / (lo + 0.05);
-      }).filter((r) => r != null);
-      out[selector] = ratios.length ? Math.min(...ratios) : null;
-    }
-    return out;
-  }, selectors);
-}
-
-async function expectReadable(page, selectors, min = 4.5) {
-  const ratios = await lowestContrast(page, selectors);
-  for (const [selector, ratio] of Object.entries(ratios)) {
-    expect(ratio, `${selector} has text on an opaque background`).not.toBeNull();
-    expect(ratio, `${selector} contrast`).toBeGreaterThanOrEqual(min);
-  }
 }
 
 const frameImage = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundImage);
