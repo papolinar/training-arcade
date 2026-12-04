@@ -3,7 +3,7 @@
  * build.mjs fills in the cache name with a content hash; a new hash = a new cache.
  * It waits for the page to ask before taking over, so a round is never interrupted.
  */
-const CACHE = 'arc-4923a53fa54b';
+const CACHE = 'arc-12b1e0eaa33e';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

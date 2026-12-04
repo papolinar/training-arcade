@@ -37,7 +37,7 @@ export function blockLayout(width) {
  */
 export function isBackground(target) {
   if (!(target instanceof Element)) return false;
-  if (target === document.documentElement || target === document.body || target.id === 'app') return true;
+  if (target === document.documentElement || target === document.body || target.id === 'app' || target.id === 'stage') return true;
   return target.classList.contains('screen') && !target.classList.contains('round');
 }
 

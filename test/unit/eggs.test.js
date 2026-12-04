@@ -3,11 +3,12 @@ import notebook from '../../src/themes/notebook.js';
 import blocks from '../../src/themes/blocks.js';
 import platformer from '../../src/themes/platformer.js';
 import { coolS } from '../../src/themes/notebook-eggs.js';
+import { snapTarget } from '../../src/core/ui/overscroll.js';
 
 const ALL = [notebook, blocks, platformer];
 
 describe('overscroll easter eggs', () => {
-  it('REQ-65 every theme has a scene above and below: inline SVG, no scripts, handlers or outside URLs', () => {
+  it('REQ-101 every theme has a scene above and below: inline SVG, no scripts, handlers or outside URLs', () => {
     for (const theme of ALL) {
       for (const side of ['above', 'below']) {
         const scene = theme.overscroll?.[side];
@@ -19,7 +20,7 @@ describe('overscroll easter eggs', () => {
     }
   });
 
-  it('REQ-65 Notebook: a "Do your best!" note with a smiley below; patterns and a Cool S above', () => {
+  it('REQ-101 Notebook: a "Do your best!" note with a smiley below; patterns and a Cool S above', () => {
     expect(notebook.overscroll.below.art).toContain('>Do your best!<');
     expect(notebook.overscroll.below.art).toContain('q18 16 36 0');
     const s = coolS(0, 0, 1);
@@ -28,7 +29,7 @@ describe('overscroll easter eggs', () => {
     expect(notebook.overscroll.above.art).toContain('<polyline');
   });
 
-  it('REQ-65 Platformer: pipes to a spinning 50 star coin below; a cloud rider fishing above', () => {
+  it('REQ-101 Platformer: pipes to a spinning 50 star coin below; a cloud rider fishing above', () => {
     const below = platformer.overscroll.below.art;
     expect(below).toContain('>50<');
     expect(below).toContain('class="egg-spin"');
@@ -38,7 +39,7 @@ describe('overscroll easter eggs', () => {
     expect(above).toContain('class="egg-sway"');
   });
 
-  it('REQ-65 Blocks: pockets of five kinds of rare gem blocks below; a flapping bird above', () => {
+  it('REQ-101 Blocks: pockets of five kinds of rare gem blocks below; a flapping bird above', () => {
     const below = blocks.overscroll.below.art;
     const kinds = new Set([...below.matchAll(/href="#egg-gem-(\w+)" x=/g)].map((m) => m[1]));
     expect(kinds.size).toBe(5);
@@ -47,5 +48,23 @@ describe('overscroll easter eggs', () => {
     expect(above).toContain('class="egg-fly"');
     expect(above).toContain('egg-flap-a');
     expect(above).toContain('egg-flap-b');
+  });
+});
+
+describe('overscroll spring-back', () => {
+  const stage = { top: 320, height: 1180, viewport: 1180 };
+
+  it('REQ-101 a pull past either stage end springs back to the stage', () => {
+    expect(snapTarget(0, stage)).toBe(320);
+    expect(snapTarget(200, stage)).toBe(320);
+    expect(snapTarget(700, stage)).toBe(320);
+    expect(snapTarget(320, stage)).toBeNull();
+  });
+
+  it('REQ-101 a stage taller than the screen scrolls freely inside', () => {
+    const tall = { top: 320, height: 2000, viewport: 1180 };
+    expect(snapTarget(900, tall)).toBeNull();
+    expect(snapTarget(1140, tall)).toBeNull();
+    expect(snapTarget(1400, tall)).toBe(1140);
   });
 });

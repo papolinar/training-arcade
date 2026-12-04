@@ -22,7 +22,7 @@ import { exportAll, importAll } from './store.js';
 import { progress } from './world.js';
 import { openSettingsSheet } from './ui/sheet.js';
 import { showToast } from './ui/toast.js';
-import { mountOverscroll } from './ui/overscroll.js';
+import { mountOverscroll, showStage } from './ui/overscroll.js';
 import { homeScreen } from './screens/home.js';
 import { gameHomeScreen } from './screens/game-home.js';
 import { roundScreen } from './screens/round.js';
@@ -101,7 +101,7 @@ export function createApp(root, services) {
     clear(root);
     root.append(next.el);
     document.body.classList.toggle('playing', route.name === 'play');
-    window.scrollTo(0, 0);
+    showStage();
   }
 
   function currentGameId() {
@@ -124,7 +124,7 @@ export function createApp(root, services) {
     if (theme.overscroll) decor.unmountOverscroll = mountOverscroll(theme.overscroll);
     if (!theme.decor) return;
     decor.layer = h('div', { class: 'theme-decor', 'aria-hidden': 'true', 'data-testid': 'theme-decor' });
-    document.body.append(decor.layer);
+    document.getElementById('stage').append(decor.layer);
     decor.unmount = theme.decor(decor.layer, { play: (name) => app.audio.play(name) });
   }
 

@@ -15,7 +15,7 @@ async function seed(page, global, games = {}) {
   }, { global, games });
 }
 
-const frameImage = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+const frameImage = (page) => page.evaluate(() => getComputedStyle(document.getElementById('stage')).backgroundImage);
 const stickerFace = (page) => page.evaluate(() => document.getElementById('arc-sticker-face')?.innerHTML ?? '');
 
 for (const theme of THEMES) {

@@ -37,8 +37,7 @@ html, body { height: 100%; margin: 0; }
 body {
   min-height: 100dvh;
   color: var(--ink);
-  /* The theme draws the frame (paper rules, block ground, sky and hills). */
-  background: var(--frame-bg);
+  background: var(--bg);
   font: 19px / 1.45 var(--font-read);
   /* Fonts ship only in the weights used; never fake a bold (it smears pixel letters). */
   font-synthesis: none;
@@ -55,6 +54,9 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 p { margin: 0; }
 :focus-visible { outline: 4px solid var(--rank-gold); outline-offset: 3px; }
 
+/* The stage holds every screen and the theme's frame (paper rules, block ground, sky and hills).
+   Its own stacking context keeps decoration (z-index -1) above the frame but under the screens. */
+#stage { position: relative; z-index: 0; background: var(--frame-bg); }
 #app { min-height: 100dvh; display: flex; flex-direction: column; }
 .screen {
   flex: 1;
@@ -392,19 +394,10 @@ button.toast { cursor: pointer; }
 @keyframes coin-spin { 50% { scale: 0.35 1; } }
 @keyframes coin-sparkle { 50% { scale: 1; rotate: 45deg; } 100% { scale: 0; rotate: 90deg; } }
 
-/* ---------- Overscroll easter eggs (shown only while the page rubber-bands) ---------- */
-.overscroll {
-  left: 0;
-  right: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  pointer-events: none;
-}
-.overscroll.above { position: absolute; bottom: 100%; justify-content: flex-end; }
-.overscroll.below { position: fixed; top: 100%; justify-content: flex-start; }
-.overscroll > svg { display: block; flex: none; width: 100%; height: auto; }
+/* ---------- Overscroll easter eggs: real page content past the stage; the page springs back to the stage ---------- */
+.overscroll { overflow: hidden; pointer-events: none; }
+.overscroll > svg { display: block; width: 100%; height: auto; }
+body.playing .overscroll { display: none; }
 .overscroll .egg-spin { transform-box: fill-box; transform-origin: center; animation: egg-spin 2.4s ease-in-out infinite; }
 .overscroll .egg-bob { animation: egg-bob 3s ease-in-out infinite; }
 .overscroll .egg-sway { transform-box: view-box; animation: egg-sway 2.6s ease-in-out infinite; }

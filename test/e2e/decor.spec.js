@@ -20,7 +20,7 @@ const openBlocks = (page) => page.evaluate(() => [...document.querySelectorAll('
   const x = box.left + box.width / 2;
   const y = box.top + box.height / 2;
   const top = document.elementFromPoint(x, y);
-  return { index, x, y, kind: el.dataset.kind, open: top?.matches('main.screen:not(.round), body, #app') ?? false };
+  return { index, x, y, kind: el.dataset.kind, open: top?.matches('main.screen:not(.round), body, #app, #stage') ?? false };
 }).filter((b) => b.open));
 
 /**
