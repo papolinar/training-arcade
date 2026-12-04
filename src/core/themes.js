@@ -12,7 +12,7 @@ export const REQUIRED_TOKENS = [
   '--bg', '--paper', '--rule', '--rule-strong', '--margin',
   '--ink', '--ink-soft', '--surface', '--surface-line', '--shadow',
   '--accent', '--accent-deep', '--accent-ink', '--secondary', '--secondary-deep', '--secondary-ink',
-  '--good', '--miss', '--out', '--scrim',
+  '--good', '--grade-good', '--miss', '--out', '--extra', '--scrim',
   '--rule-top', '--rule-mid', '--guide-fill', '--guide-dash', '--demo', '--demo-halo', '--demo-dot', '--demo-edge',
   '--rank-gold', '--rank-blue', '--rank-teal', '--rank-orange', '--rank-grey', '--sticker-ink',
   '--font-read', '--font-display', '--radius', '--radius-btn', '--border',
@@ -27,7 +27,7 @@ export const REQUIRED_TOKENS = [
 export const PRACTICE_TOKENS = [
   '--paper', '--margin', '--ink', '--rule', '--rule-strong', '--rule-top', '--rule-mid',
   '--guide-fill', '--guide-dash', '--demo', '--demo-halo', '--demo-dot', '--demo-edge',
-  '--miss', '--out', '--font-read',
+  '--miss', '--out', '--extra', '--grade-good', '--font-read',
 ];
 
 const DEFS_ID = 'arc-theme-defs';

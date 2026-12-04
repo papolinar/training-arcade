@@ -191,3 +191,36 @@ test('REQ-49 Level 4 rounds show two bars', async ({ page }) => {
   await expect(page.locator('.rhythm-bar')).toHaveCount(2);
   await expect(page.locator('.rhythm-bar .beat-cell')).toHaveCount(8);
 });
+
+for (const theme of ['notebook', 'blocks', 'platformer']) {
+  test(`REQ-63 ${theme}: an extra tap shows as an X in its own colour, unlike every other strip mark`, async ({ page }, info) => {
+    await setup(page, { settings: { theme } });
+    const { onsets, end } = await startRound(page);
+    await playNotes(page, onsets, 0.06);
+    await setTime(page, end - 0.01);
+    await page.getByTestId('rhythm-pad').click();
+    await setTime(page, end + 1);
+
+    const extra = page.locator('.rhythm-strip .mark[data-extra="true"]');
+    await expect(extra).toHaveCount(1);
+    const looks = await page.evaluate(() => {
+      const style = (el) => getComputedStyle(el);
+      const extraMark = document.querySelector('.rhythm-strip .mark[data-extra="true"]');
+      const others = [...document.querySelectorAll('.rhythm-strip .mark:not([data-extra]), .strip-legend .dot:not(.extra)')];
+      return {
+        clip: style(extraMark).clipPath,
+        legendClip: style(document.querySelector('.strip-legend .dot.extra')).clipPath,
+        colour: style(extraMark).backgroundColor,
+        otherColours: others.map((el) => style(el).backgroundColor),
+        otherClips: others.map((el) => style(el).clipPath),
+      };
+    });
+    expect(looks.clip).toContain('polygon');
+    expect(looks.legendClip).toContain('polygon');
+    expect(looks.otherClips.every((clip) => clip === 'none')).toBe(true);
+    expect(looks.otherColours).not.toContain(looks.colour);
+    const legend = await page.evaluate(() => [...document.querySelectorAll('.strip-legend .dot')].map((el) => getComputedStyle(el).backgroundColor));
+    expect(new Set(legend).size, 'every legend colour differs').toBe(legend.length);
+    await page.getByTestId('rhythm-strip').screenshot({ path: `test-results/theme-shots/${info.project.name}-${theme}-5-rhythm-strip.png` });
+  });
+}

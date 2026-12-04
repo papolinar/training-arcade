@@ -113,7 +113,7 @@ describe('frame art', () => {
   it('REQ-57 Platformer art: hills, bricks, star blocks, round coin stickers that sparkle', () => {
     expect(art.hills()).toContain('<path d="M20 204Q');
     expect(art.ground()).toContain('<rect');
-    expect(art.floating()).toContain('<polygon');
+    expect(art.starBlock()).toContain('<polygon');
     expect(platformer.tokens['--frame-bg']).toContain('linear-gradient(');
     expect(platformer.sticker.face).toContain('<circle');
     expect(platformer.tokens['--sparkle-display']).toBe('block');

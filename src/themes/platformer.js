@@ -5,6 +5,7 @@
  */
 import { PRACTICE_TOKENS } from '../core/themes.js';
 import { svgUrl, pickTokens } from './svg-art.js';
+import { mountBlocks } from './platformer-blocks.js';
 import notebook from './notebook.js';
 
 const C = {
@@ -50,6 +51,18 @@ function starBlock() {
     + `${rivets}<polygon points="${star}" fill="${C.star}" stroke="${C.blockEdge}" stroke-width="1.6" stroke-linejoin="round"/>`;
 }
 
+/** A chunky star-shaped coin with a raised inner star and a shine mark, 48×48. */
+function starCoin() {
+  const star = (radius, inner) => Array.from({ length: 10 }, (_, i) => {
+    const angle = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 ? inner : radius;
+    return `${(24 + r * Math.cos(angle)).toFixed(1)},${(25 + r * Math.sin(angle)).toFixed(1)}`;
+  }).join(' ');
+  return `<polygon points="${star(22, 11)}" fill="${C.block}" stroke="${C.blockEdge}" stroke-width="3" stroke-linejoin="round"/>`
+    + `<polygon points="${star(13, 6.5)}" fill="${C.blockLight}" stroke="${C.blockEdge}" stroke-width="1.2" stroke-linejoin="round" opacity="0.9"/>`
+    + `<path d="M17 14l3-5" stroke="${C.star}" stroke-width="3" stroke-linecap="round"/>`;
+}
+
 export const art = {
   ground: () => SVG(32, 32, bricks()),
   hills: () => SVG(640, 200, [
@@ -61,14 +74,13 @@ export const art = {
   clouds: () => SVG(560, 160, [[120, 60, 1], [420, 112, 0.7]].map(([x, y, s]) => (
     `<g transform="translate(${x} ${y}) scale(${s})" fill="${C.cloud}" stroke="${C.cloudEdge}" stroke-width="3">`
     + '<path d="M-70 20a22 22 0 0 1 16-34a30 30 0 0 1 54-12a26 26 0 0 1 46 6a22 22 0 0 1 22 40Z"/></g>')).join('')),
-  // Nested <svg> boxes clip each block, so offset bricks don't spill into the next block.
-  floating: () => SVG(720, 64, [[40, bricks], [104, starBlock], [168, bricks], [500, starBlock]]
-    .map(([x, draw]) => `<svg x="${x}" width="64" height="64" viewBox="0 0 32 32">${draw()}</svg>`).join('')),
+  brickBlock: () => SVG(32, 32, bricks()),
+  starBlock: () => SVG(32, 32, starBlock()),
+  coin: () => SVG(48, 48, starCoin()),
 };
 
 function frame() {
   return [
-    `${svgUrl(art.floating())} left 60px bottom 250px / 720px 64px repeat-x`,
     `${svgUrl(art.ground())} left 0 bottom 0 / 32px 32px repeat-x`,
     `${svgUrl(art.ground())} left 0 bottom 32px / 32px 32px repeat-x`,
     `${svgUrl(art.hills())} left 0 bottom 60px / 640px 200px repeat-x`,
@@ -85,6 +97,9 @@ export const sounds = {
   correct: sq([[784, 0, 0.06], [1046.5, 0.06, 0.06], [1568, 0.12, 0.1]]),
   wrong: sq([[392, 0, 0.08], [311, 0.08, 0.08], [262, 0.16, 0.14]]),
   rank: sq([[523, 0, 0.07], [659, 0.07, 0.07], [784, 0.14, 0.07], [1046.5, 0.21, 0.16]]),
+  // Tapped decor blocks: a low bump, and a rising chime when a coin pops out.
+  bump: sq([[147, 0, 0.04], [220, 0.035, 0.07]], 0.18),
+  coin: [...sq([[1175, 0, 0.05], [1760, 0.05, 0.05]], 0.14), [2349, 0.1, 0.22, 'triangle', 0.3]],
   rankS: [
     ...sq([[523, 0, 0.06], [659, 0.06, 0.06], [784, 0.12, 0.06], [1046.5, 0.18, 0.06], [1318.5, 0.24, 0.06], [1568, 0.3, 0.06], [2093, 0.36, 0.2]]),
     // Twinkle for the coin sparkle.
@@ -135,4 +150,9 @@ export default {
     ring: '<circle cx="50" cy="50" r="35" stroke-dasharray="none" stroke-width="3" opacity="0.7"/>',
   },
   sounds,
+  /** Floating brick and star blocks the child can tap on the home screens (decoration only). */
+  decor: (layer, env) => mountBlocks(layer, {
+    ...env,
+    images: { brick: svgUrl(art.brickBlock()), star: svgUrl(art.starBlock()), coin: svgUrl(art.coin()) },
+  }),
 };

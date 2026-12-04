@@ -46,6 +46,10 @@ export default {
     '--good': '#2f8f1a',
     '--miss': '#f5961e',
     '--out': '#e03228',
+    // Rhythm "Good" grade: its own token so a theme's accent can't match Perfect or Extra.
+    '--grade-good': '#2f74d0',
+    // Rhythm extra taps: a colour no grade, tap dot or accent uses in any theme.
+    '--extra': '#8a3fd1',
     '--scrim': 'rgba(34, 50, 74, 0.45)',
     '--rank-gold': '#f2b705',
     '--rank-blue': '#3b8ee8',

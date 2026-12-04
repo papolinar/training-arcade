@@ -34,6 +34,7 @@ export function createApp(root, services) {
   let screen = null;
   let renderToken = 0;
   let playing = false;
+  let decor = {};
 
   /** @type {AppServices} */
   const app = {
@@ -109,6 +110,19 @@ export function createApp(root, services) {
   function applyThemeFor(game) {
     const theme = app.themes.applyTheme(app.settings.resolve('theme', game), document.documentElement);
     app.audio.setPack(theme.sounds);
+    mountDecor(theme);
+  }
+
+  /** A theme's optional tappable decoration, in one layer behind every screen. */
+  function mountDecor(theme) {
+    if (decor.themeId === theme.id) return;
+    decor.unmount?.();
+    decor.layer?.remove();
+    decor = { themeId: theme.id };
+    if (!theme.decor) return;
+    decor.layer = h('div', { class: 'theme-decor', 'aria-hidden': 'true', 'data-testid': 'theme-decor' });
+    document.body.append(decor.layer);
+    decor.unmount = theme.decor(decor.layer, { play: (name) => app.audio.play(name) });
   }
 
   function openSettings(game) {

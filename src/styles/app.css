@@ -358,3 +358,36 @@ button.toast { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Theme decoration (Platformer blocks) ---------- */
+/* Behind every screen and never a tap target; the theme's own code hit-tests taps on bare background. */
+.theme-decor { position: absolute; left: 0; right: 0; bottom: 250px; height: 64px; z-index: -1; pointer-events: none; }
+.decor-block { position: absolute; bottom: 0; width: 64px; height: 64px; background: center / 100% 100% no-repeat; }
+.decor-block.bump { animation: block-bump 0.28s ease-out; }
+@keyframes block-bump {
+  35% { translate: 0 -18px; }
+  70% { translate: 0 3px; scale: 1.04 0.96; }
+  100% { translate: 0 0; scale: 1; }
+}
+.decor-coin { position: absolute; bottom: 64px; width: 64px; height: 64px; animation: coin-rise 0.95s ease-out forwards; }
+.decor-coin b { position: absolute; inset: 8px; background: center / 100% 100% no-repeat; animation: coin-spin 0.5s ease-in-out 2; }
+.decor-coin s {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--sparkle);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  left: calc(50% - 7px + (var(--i) - 1.5) * 22px);
+  top: calc(var(--i) * 9px);
+  scale: 0;
+  animation: coin-sparkle 0.45s ease-out calc(0.35s + var(--i) * 0.07s) both;
+}
+@keyframes coin-rise {
+  0% { translate: 0 40px; opacity: 0; }
+  12% { opacity: 1; }
+  55% { translate: 0 -80px; }
+  75% { opacity: 1; }
+  100% { translate: 0 -96px; opacity: 0; }
+}
+@keyframes coin-spin { 50% { scale: 0.35 1; } }
+@keyframes coin-sparkle { 50% { scale: 1; rotate: 45deg; } 100% { scale: 0; rotate: 90deg; } }

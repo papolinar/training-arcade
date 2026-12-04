@@ -263,3 +263,13 @@ test/unit/themes.test.js, test/e2e/themes.spec.js
 - Rounds have no Settings button, so a theme can't be changed in the middle of a round from the UI. The switch is live everywhere Settings opens (home, game home, under the open sheet). Decided 2026-11-30: no gear in the round bar; themes change from home or the game home.
 - Not tested automatically: how the chiptune sounds and the pixel font look on the real iPad.
 - Seen in screenshots, not changed (all themes): on iPhone the "Again" label on the results card touches its button edge.
+
+## Small changes (standing session)
+
+| ID | Requirement | Test |
+| --- | --- | --- |
+| REQ-63 | Rhythm strip: an extra tap is an X (not a dot) in its own `--extra` colour (a practice token, same in every theme), unlike every grade, tap dot and accent in Notebook, Blocks and Platformer; the legend matches. "Good" uses its own `--grade-good` practice token (Notebook blue), so all five legend colours differ in every theme | unit + e2e |
+| REQ-64 | Platformer: the floating brick and star blocks are DOM decoration behind every screen (`pointer-events: none`). A tap on bare background over a block bumps it (bump sound); every 8–12 block taps (about 1 in 10, counted across blocks) a star coin of our own design rises, sparkles and fades (coin chime). Taps on controls, cards and rounds never reach the blocks; nothing is prevented. Sound setting and `prefers-reduced-motion` (no movement) apply; other themes have no blocks | unit + e2e |
+
+- Themes may carry `decor(layer, { play })` → unmount; `core/app.js` mounts it in one `.theme-decor` layer when the theme changes.
+- e2e for REQ-64 uses an 844 px tall iPhone viewport (installed app); in Safari's 664 px tab the block row sits behind the Rhythm card.
